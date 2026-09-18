@@ -19,13 +19,13 @@ d(t) = t(1 - t)(-∇f) + t²(-H∇f),   t ∈ [0, 1]
 full-batch softmax-MNIST benchmark validates this directly:
 
 - The strongest **converging** stacks reach the shared termination target in
-   **42–45 iterations**, versus **70** for classical Optax L-BFGS and **263** for
-   Adam — a **1.56×–1.67×** iteration-efficiency advantage over L-BFGS *on this
-   single convex benchmark*. (Note: this advantage is in *iterations*, not
-   wall-clock; Adam wins the wall-clock Pareto front at this scale.)
+  **42–45 iterations**, versus **70** for classical Optax L-BFGS and **263** for
+  Adam — a **1.56×–1.67×** iteration-efficiency advantage over L-BFGS _on this
+  single convex benchmark_. (Note: this advantage is in _iterations_, not
+  wall-clock; Adam wins the wall-clock Pareto front at this scale.)
 - The path's anchoring property `d'(0) = -∇f` guarantees the search always begins
   along steepest descent, so even aggressive oracles never forfeit global
-  convergence. This is what lets the line search *discover* the right blend rather
+  convergence. This is what lets the line search _discover_ the right blend rather
   than requiring a hand-tuned mixing constant.
 
 In short, the quadratic path plus a sufficient-decrease line search delivers the
@@ -38,23 +38,23 @@ The four orthogonal axes — **oracle**, **search**, **region**, and the orthogo
 
 ### The Oracle Is the Dominant Convergence Lever
 
-- **Deep L-BFGS memory** was the largest speed lever *observed on this
-   benchmark*: iterations-to-target
+- **Deep L-BFGS memory** was the largest speed lever _observed on this
+  benchmark_: iterations-to-target
   fall monotonically from L5 (72) through L50 (45), saturating between L50 and
   L100 (both 45). Curvature memory depth, more than any other knob, drives
-   convergence speed on this smooth, convex problem (untested elsewhere).
+  convergence speed on this smooth, convex problem (untested elsewhere).
 - **Matrix-free curvature works.** The **Secant (Barzilai-Borwein)** oracle
-  crushes plain momentum at *zero* storage cost, and the **Anderson** oracle —
+  crushes plain momentum at _zero_ storage cost, and the **Anderson** oracle —
   the variational ideal L-BFGS approximates — reaches the **lowest final loss of
   any configuration** (`1.061e-1`), beating every L-BFGS variant.
 - **First-order acceleration is no substitute for genuine curvature.** No
   Momentum-oracle β setting reaches the target; near-zero β simply collapses
   toward steepest descent.
 - **Fallback combinators act as low-cost safety nets.**
-   `Fallback([L50, Anderson])` *matched* the fastest pure-L50 stack (45 iters)
+  `Fallback([L50, Anderson])` _matched_ the fastest pure-L50 stack (45 iters)
   because the Anderson residual solve supplies finite, curvature-aware direction
-   the instant the L-BFGS history degenerates. (Matching is not strict
-   domination; a single run cannot establish a formal ordering.)
+  the instant the L-BFGS history degenerates. (Matching is not strict
+  domination; a single run cannot establish a formal ordering.)
 - **Dense Shampoo does not amortize at small scale**, exhausting the time budget
   after only 8 iterations on this tiny model — a scale-dependent caveat, not a
   design flaw.
@@ -78,11 +78,11 @@ The four orthogonal axes — **oracle**, **search**, **region**, and the orthogo
   (the predicted-reduction model). Even with the mitigations now in the code — a
   second-order-aware predicted reduction and a curvature-consistent gentle-shrink
   rule — the adaptive radius still stalls when stacked with deep memory. This is a
-   **geometric pitfall, not a tuning artifact**. In its current state the adaptive
-   radius is **effectively a known-broken option** for deep-memory stacks: the
-   in-code mitigations did *not* resolve the stall, and users are advised to use
-   the fixed-radius variant instead. The chord/arc diagnosis explains the failure
-   but does not fix it; this remains open work, not a delivered feature.
+  **geometric pitfall, not a tuning artifact**. In its current state the adaptive
+  radius is **effectively a known-broken option** for deep-memory stacks: the
+  in-code mitigations did _not_ resolve the stall, and users are advised to use
+  the fixed-radius variant instead. The chord/arc diagnosis explains the failure
+  but does not fix it; this remains open work, not a delivered feature.
 - **Combinators compose faithfully** — including inheriting the stall behavior of
   an adaptive-TR child, confirming `Sequential` applies projections exactly as
   specified.
@@ -94,7 +94,7 @@ The four orthogonal axes — **oracle**, **search**, **region**, and the orthogo
   trajectories most: `QQN-L50Spln` is the **fewest-iteration converging variant
   (42 iters, 1.67× vs L-BFGS)**.
 - The benefit costs extra probes (≈66 ms/it vs ≈29 ms/it for plain L50), and
-  stacking the spline with the *adaptive* trust-region inherits that region's
+  stacking the spline with the _adaptive_ trust-region inherits that region's
   stall.
 
 ### Warm-Started Backtracking Unlocks the Superlinear Regime
@@ -109,8 +109,8 @@ destabilizing factor.
 
 ## Design-Claim Scorecard
 
-| QQN Design Claim                                                 | Empirical Verdict                                                     |
-|------------------------------------------------------------------|-----------------------------------------------------------------------|
+| QQN Design Claim                                                 | Empirical Verdict                                                      |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | Gradient + oracle blending via the quadratic path converges fast | ✅ 1.56–1.67× fewer iters than L-BFGS                                  |
 | The oracle is freely swappable                                   | ✅ L-BFGS, Momentum, Secant, Anderson, Shampoo, Fallback all run       |
 | Deep curvature memory accelerates convergence                    | ✅ monotone L5→L50, saturating at L50–L100                             |
@@ -131,7 +131,7 @@ Based on the empirical evidence, the **intended robust fast stack** is:
 3. **Region**: a **fixed-radius** trust-region (avoid the adaptive radius on
    curved paths) or none at all; add Box/Orthant only when constraints or sparsity
    are required.
-4. **Spline**: enable (`spline=True`) when minimizing *iteration count* matters
+4. **Spline**: enable (`spline=True`) when minimizing _iteration count_ matters
    more than per-iteration wall-clock — it yields the fewest-iteration converging
    trajectories.
 
@@ -143,16 +143,16 @@ not amortize).
 ## Closing
 
 The experiments confirm QQN's foundational design: the quadratic path is a
-principled, single-dimensional search space over *states*; the line search is the
+principled, single-dimensional search space over _states_; the line search is the
 first-class glue that walks it; and the gradient, oracle, region, and spline axes
-are *independently swappable* as software components. They are **not, however,
+are _independently swappable_ as software components. They are **not, however,
 behaviorally orthogonal**: the adaptive trust-region's stall depends strongly on
 the oracle (it stalls only with deep memory) and on the warm start — a genuine
-cross-axis *interaction*, not independence. The cautionary findings are
+cross-axis _interaction_, not independence. The cautionary findings are
 first-class results that qualify, rather than undermine, the central claim. On
-this *single convex* benchmark the best-of-breed converging stacks (42–45
+this _single convex_ benchmark the best-of-breed converging stacks (42–45
 iterations vs. 70 for L-BFGS and 263 for Adam) suggest a coherent, modular
-combiner *can* be iteration-efficient while remaining fully
+combiner _can_ be iteration-efficient while remaining fully
 `jit`/`vmap`/`grad`-compatible — though on raw wall-clock Adam still wins at
 this scale, and none of these rankings have yet been validated off the convex
 case.

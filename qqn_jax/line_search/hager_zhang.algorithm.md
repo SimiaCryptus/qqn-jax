@@ -30,22 +30,22 @@ path parameterizations (straight-line, curved, quadratic-quotient paths, etc.).
 
 ## Parameters
 
-| Parameter        | Type       | Meaning                                                        |
-|------------------|------------|----------------------------------------------------------------|
-| `eval_at`        | `Callable` | Evaluates the real path at scalar step `t`.                    |
-| `params`         | array      | Current parameters (used for probe bookkeeping shapes).        |
-| `value`          | scalar     | Objective value at the current point (`φ(0)`).                 |
-| `grad`           | array      | Gradient at current point (not directly used by the scalar LS).|
-| `slope0`         | scalar     | Directional derivative `φ'(0)` along the path.                 |
-| `init_step`      | float      | **Deprecated / ignored** (see notes below).                    |
-| `c1`             | float      | Armijo sufficient-decrease relative tolerance (`slope_rtol`).  |
-| `max_iter`       | int        | Maximum backtracking steps.                                    |
-| `temperature`    | float      | Temperature for optional stochastic (Metropolis) acceptance.   |
-| `cooling`        | float      | Cooling factor for the temperature schedule.                   |
-| `seed`           | int        | PRNG seed for the Metropolis acceptance draw.                  |
-| `max_probes`     | int        | Maximum number of recorded probes.                             |
-| `record_probes`  | bool       | Whether to record probe telemetry.                             |
-| `max_step`       | float      | Upper bound used to cap the increase factor.                   |
+| Parameter       | Type       | Meaning                                                         |
+| --------------- | ---------- | --------------------------------------------------------------- |
+| `eval_at`       | `Callable` | Evaluates the real path at scalar step `t`.                     |
+| `params`        | array      | Current parameters (used for probe bookkeeping shapes).         |
+| `value`         | scalar     | Objective value at the current point (`φ(0)`).                  |
+| `grad`          | array      | Gradient at current point (not directly used by the scalar LS). |
+| `slope0`        | scalar     | Directional derivative `φ'(0)` along the path.                  |
+| `init_step`     | float      | **Deprecated / ignored** (see notes below).                     |
+| `c1`            | float      | Armijo sufficient-decrease relative tolerance (`slope_rtol`).   |
+| `max_iter`      | int        | Maximum backtracking steps.                                     |
+| `temperature`   | float      | Temperature for optional stochastic (Metropolis) acceptance.    |
+| `cooling`       | float      | Cooling factor for the temperature schedule.                    |
+| `seed`          | int        | PRNG seed for the Metropolis acceptance draw.                   |
+| `max_probes`    | int        | Maximum number of recorded probes.                              |
+| `record_probes` | bool       | Whether to record probe telemetry.                              |
+| `max_step`      | float      | Upper bound used to cap the increase factor.                    |
 
 ## Algorithm
 

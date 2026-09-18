@@ -5,10 +5,10 @@ behaviour, trade-offs, and extension points.
 
 ## 1. Overview
 
-QQN (Quadratic Quasi-Newton) is a first/second-order hybrid optimizer. Instead of choosing a *single* search direction
+QQN (Quadratic Quasi-Newton) is a first/second-order hybrid optimizer. Instead of choosing a _single_ search direction
 and then performing a 1-D line search along that ray (as in classical steepest descent or quasi-Newton methods), QQN
 constructs a **curved path** that smoothly blends the steepest-descent direction with a quasi-Newton direction, and then
-performs the line search *along that curve*.
+performs the line search _along that curve_.
 
 The canonical quadratic path is
 
@@ -25,7 +25,7 @@ where:
 Key properties of this path:
 
 - **At `t = 0`:** `d(0) = 0` (the current iterate).
-- **Initial tangent:** `d'(0) = -∇f`, so the path *starts* moving in the steepest-descent direction. This guarantees an
+- **Initial tangent:** `d'(0) = -∇f`, so the path _starts_ moving in the steepest-descent direction. This guarantees an
   initial descent direction whenever `∇f ≠ 0`, regardless of the quality of `H`.
 - **At `t = 1`:** `d(1) = -H∇f`, the full quasi-Newton step.
 
@@ -40,7 +40,7 @@ All solver state is kept in the JIT-compatible `QQNState` NamedTuple so that
 compatible. Notable fields:
 
 | Field            | Meaning                                                           |
-|------------------|-------------------------------------------------------------------|
+| ---------------- | ----------------------------------------------------------------- |
 | `iter`           | iteration counter                                                 |
 | `value`, `grad`  | current objective value and gradient                              |
 | `oracle_state`   | quasi-Newton oracle history (e.g. L-BFGS), possibly per-partition |
@@ -77,15 +77,15 @@ Each iteration performs the following steps.
    path's `velocity` method.
 
 3. **Line search over `t`.** The inner line search (`self._inner_search`)
-   selects a step along the curve. In QQN the line search is intentionally *permissive*: because the curvature is
+   selects a step along the curve. In QQN the line search is intentionally _permissive_: because the curvature is
    already encoded in the path, the search only needs to make sufficient progress rather than solve the 1-D problem
    exactly.
 
    Depending on `path_strategy`, an additional refinement is applied:
-    - `"linear"` — value-only chord refinement (`linear_refine`).
-    - `"spline"` — cubic-Hermite spline refinement (`spline_refine`), reusing probe points as control points; iterated
-      `spline_refine_rounds` times.
-    - `"quadratic"` — no extra refinement (the default).
+   - `"linear"` — value-only chord refinement (`linear_refine`).
+   - `"spline"` — cubic-Hermite spline refinement (`spline_refine`), reusing probe points as control points; iterated
+     `spline_refine_rounds` times.
+   - `"quadratic"` — no extra refinement (the default).
 
 4. **Acceptance and fallback.** The proposed step is accepted only if the new value and gradient are finite and
    `new_value ≤ state.value`. If not, a **safeguarded gradient-descent fallback** is tried:
@@ -95,7 +95,7 @@ Each iteration performs the following steps.
    ```
 
    This scaled step is accepted when it strictly reduces the objective. If neither the line-search step nor the fallback
-   is acceptable, the iterate is left unchanged and `step_size` is set to `0` (a *stall*). All of this is expressed with
+   is acceptable, the iterate is left unchanged and `step_size` is set to `0` (a _stall_). All of this is expressed with
    `jnp.where`/boolean masks so the branch structure is JIT-friendly.
 
 5. **Oracle update.** The oracle history is updated from the accepted step. When `feed_probes_to_oracle` is enabled, the
@@ -108,9 +108,9 @@ Each iteration performs the following steps.
 
 7. **Convergence / termination.** `error = ||new_grad||₂` is recomputed. Termination (`done`) is triggered when any of
    the following holds:
-    - `error ≤ tol` (converged),
-    - `new_value` or `error` is non-finite,
-    - the step stalled (nothing was accepted).
+   - `error ≤ tol` (converged),
+   - `new_value` or `error` is non-finite,
+   - the step stalled (nothing was accepted).
 
 8. **Evaluation accounting.** `num_evals` accumulates the line-search evaluations, the fallback evaluation, an optional
    aux evaluation, and the per-iteration gradient evaluation.
@@ -118,7 +118,7 @@ Each iteration performs the following steps.
 ## 5. Partitioning (block-diagonal quasi-Newton)
 
 When `partition_sizes` is provided, the flat parameter vector is split into contiguous segments with statically-known
-offsets. The oracle is then driven *independently* on each segment, forming a **block-diagonal** quasi-Newton
+offsets. The oracle is then driven _independently_ on each segment, forming a **block-diagonal** quasi-Newton
 approximation, and the per-segment endpoints are concatenated back into the full direction. `OracleInfo` is sliced
 per-segment (`_slice_oracle_info`), with probe buffers sliced along the parameter axis and scalar/mask fields shared
 verbatim. This can reduce memory/coupling for problems with natural block structure.

@@ -12,11 +12,7 @@
     "synth_dim": 784
   },
   "topology": {
-    "hidden_sizes": [
-      16,
-      16,
-      16
-    ],
+    "hidden_sizes": [16, 16, 16],
     "n_hidden_layers": 3,
     "n_classes": 10,
     "activation": "rolling_euclidean",
@@ -34,17 +30,9 @@
   },
   "stop": {
     "f_target": 0.0001,
-    "gtol": 1e-08,
+    "gtol": 1e-8,
     "time_budget": 90.0,
-    "milestones": [
-      1.0,
-      0.5,
-      0.2,
-      0.1,
-      0.05,
-      0.02,
-      0.01
-    ],
+    "milestones": [1.0, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01],
     "snapshot": false
   },
   "maxiter": 1000000,
@@ -64,31 +52,11 @@
     "evals_to_target": null,
     "evals_per_iter": -1.0,
     "reached": false,
-    "history": [
-      2.805551528930664,
-      2.491856098175049,
-      2.491856098175049
-    ],
-    "times": [
-      0.0,
-      0.0,
-      3.2366045210001175
-    ],
-    "eval_counts": [
-      1,
-      13,
-      25
-    ],
-    "fwd_counts": [
-      1,
-      13,
-      25
-    ],
-    "bwd_counts": [
-      1,
-      13,
-      25
-    ],
+    "history": [2.805551528930664, 2.491856098175049, 2.491856098175049],
+    "times": [0.0, 0.0, 3.2366045210001175],
+    "eval_counts": [1, 13, 25],
+    "fwd_counts": [1, 13, 25],
+    "bwd_counts": [1, 13, 25],
     "milestone_hits": {
       "1.000000e+00": null,
       "5.000000e-01": null,

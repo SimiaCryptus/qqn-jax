@@ -5,7 +5,7 @@
 The **Secant Oracle** is a matrix-free, `O(n)`-memory curvature oracle
 that produces a search direction by scaling the gradient with an
 inverse-curvature estimate. That estimate is inferred from the
-*realized secant* of the previous optimization step — the pair of
+_realized secant_ of the previous optimization step — the pair of
 changes in position and gradient that the optimizer already measured.
 
 Unlike quasi-Newton methods that maintain an explicit (or implicitly
@@ -51,12 +51,12 @@ The resulting descent direction is:
 
 The oracle carries a `SecantState`:
 
-| Field         | Type        | Description                              |
-|---------------|-------------|------------------------------------------|
-| `prev_params` | `ndarray`   | Parameters from the previous step        |
-| `prev_grad`   | `ndarray`   | Gradient from the previous step          |
-| `alpha`       | `ndarray`   | Current inverse-curvature estimate       |
-| `step_count`  | `int32`     | Number of completed updates              |
+| Field         | Type      | Description                        |
+| ------------- | --------- | ---------------------------------- |
+| `prev_params` | `ndarray` | Parameters from the previous step  |
+| `prev_grad`   | `ndarray` | Gradient from the previous step    |
+| `alpha`       | `ndarray` | Current inverse-curvature estimate |
+| `step_count`  | `int32`   | Number of completed updates        |
 
 ### Steps
 
@@ -80,11 +80,11 @@ The oracle carries a `SecantState`:
 
 ## Parameters
 
-| Parameter    | Default | Description                                        |
-|--------------|---------|----------------------------------------------------|
-| `alpha0`     | `1.0`   | Initial inverse-curvature estimate (first step).   |
-| `alpha_max`  | `1e3`   | Upper clip on the BB step length.                  |
-| `eps`        | `1e-12` | Numerical floor / curvature positivity threshold.  |
+| Parameter   | Default | Description                                       |
+| ----------- | ------- | ------------------------------------------------- |
+| `alpha0`    | `1.0`   | Initial inverse-curvature estimate (first step).  |
+| `alpha_max` | `1e3`   | Upper clip on the BB step length.                 |
+| `eps`       | `1e-12` | Numerical floor / curvature positivity threshold. |
 
 ## Numerical Safeguards
 
@@ -92,7 +92,7 @@ The oracle carries a `SecantState`:
   indicates non-convex or noisy curvature; the previous `alpha` is
   kept rather than producing a bad (possibly negative) step.
 - **Safe division**: the denominator uses `jnp.where(curvature_ok, sy,
-  1.0)` so the division never divides by ~0 even in the rejected
+1.0)` so the division never divides by ~0 even in the rejected
   branch.
 - **Clipping**: `jnp.clip(bb, eps, alpha_max)` bounds the step size.
 

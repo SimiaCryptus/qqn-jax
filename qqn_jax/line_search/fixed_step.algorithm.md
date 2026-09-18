@@ -51,7 +51,7 @@ The procedure is intentionally trivial:
    search direction itself.
 
 3. **Convergence / acceptance gate (`done`).**
-   - When `temperature == 0`, the step is *unconditionally* accepted
+   - When `temperature == 0`, the step is _unconditionally_ accepted
      (`done = True`). The fixed step is taken as-is.
    - When `temperature > 0`, a **Metropolis meta-rule** is applied via
      `_metropolis_accept(Δφ, T, key)` where `Δφ = new_val - value`.

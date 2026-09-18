@@ -8,7 +8,7 @@ QQN searches along a continuous quadratic path
 d(t) = t(1 - t)(-∇f) + t²(-H∇f),   t ∈ [0, 1]
 ```
 
-A **projective region** is a strategy that *remaps* a proposed parameter
+A **projective region** is a strategy that _remaps_ a proposed parameter
 update onto a feasible (or otherwise preferred) set before it is applied.
 Because QQN already exposes a single continuous path, regions integrate
 cleanly: rather than searching the raw path, the line search navigates the
@@ -19,7 +19,7 @@ d_R(t) = project_R(x, d(t)) - x
 ```
 
 where `project_R` maps the candidate point `x + d(t)` onto the region `R`.
-This keeps descent/Wolfe guarantees meaningful on the *feasible* path and
+This keeps descent/Wolfe guarantees meaningful on the _feasible_ path and
 preserves QQN's adaptive blend of gradient and oracle directions.
 
 This document specifies the region abstraction and the concrete regions to be
@@ -30,18 +30,18 @@ implemented as pure, functional JAX so they compose with `jit`, `vmap`,
 
 ## Goals
 
-* Add an optional, composable `region` configuration to `qqn(...)` and `QQN(...)`.
-* Keep every region a pure function of `(params, candidate)` (and optional
+- Add an optional, composable `region` configuration to `qqn(...)` and `QQN(...)`.
+- Keep every region a pure function of `(params, candidate)` (and optional
   state), with no host-side control flow.
-* Preserve QQN's convergence behavior: when `region = None`, behavior is
+- Preserve QQN's convergence behavior: when `region = None`, behavior is
   identical to the current implementation.
-* Make regions independent of the gradient/oracle/search components so they
+- Make regions independent of the gradient/oracle/search components so they
   can be combined and substituted freely.
 
 ## Non-Goals
 
-* General constrained optimization with Lagrange multipliers.
-* Regions that require solving an inner optimization problem per step
+- General constrained optimization with Lagrange multipliers.
+- Regions that require solving an inner optimization problem per step
   (beyond cheap closed-form projections), except where explicitly noted.
 
 ---
@@ -88,7 +88,7 @@ def projected_point(region, state, params, t):
 updates = tree_sub(projected_point(...), params)
 ```
 
-Projection happens *inside* the line search loop so that the `t`/`α` search
+Projection happens _inside_ the line search loop so that the `t`/`α` search
 operates on the feasible path. The default (no region) uses the identity
 projection `project(params, candidate, state) = candidate`.
 
@@ -102,25 +102,25 @@ Encourages sparsity by constraining each step to remain within the orthant
 defined by the current point's signs, zeroing out coordinates that would
 cross zero.
 
-* **State**: none (`()`), unless an L1 weight is configured.
-* **Projection** (per-coordinate):
+- **State**: none (`()`), unless an L1 weight is configured.
+- **Projection** (per-coordinate):
 
   ```
   ξ = sign(xᵢ) if xᵢ ≠ 0 else sign(-∇fᵢ)     # chosen orthant
   yᵢ = candidateᵢ if sign(candidateᵢ) == ξ else 0
   ```
 
-* **Config**: `OrthantRegion(l1: float = 0.0)`. When `l1 > 0`, the effective
+- **Config**: `OrthantRegion(l1: float = 0.0)`. When `l1 > 0`, the effective
   gradient used to choose the orthant for zero coordinates is the
   pseudo-gradient `∇f + l1·sign(x)` (OWL-QN convention).
-* **Notes**: Pure elementwise; trivially `vmap`/`jit`-able.
+- **Notes**: Pure elementwise; trivially `vmap`/`jit`-able.
 
 ### 2. Trust-Region Sphere (maximum step size)
 
 Enforces `‖x_new − x‖ ≤ Δ` by radially clipping the step.
 
-* **State**: `radius: float = Δ₀`.
-* **Projection**:
+- **State**: `radius: float = Δ₀`.
+- **Projection**:
 
   ```
   step = candidate − x
@@ -129,7 +129,7 @@ Enforces `‖x_new − x‖ ≤ Δ` by radially clipping the step.
   y     = x + scale · step
   ```
 
-* **Update (adaptive radius)**: Using `RegionInfo` with predicted reduction
+- **Update (adaptive radius)**: Using `RegionInfo` with predicted reduction
   `pred` (from the quadratic model along `d(t)`) and actual reduction `ared`:
 
   ```
@@ -142,41 +142,41 @@ Enforces `‖x_new − x‖ ≤ Δ` by radially clipping the step.
   All branches via `jnp.where`/`lax.select`; no Python conditionals.
 
 > **Sign convention & the chord/arc pitfall**: Both reductions are defined
-> as *decreases*, so `ared = f(x) - f(x_new) > 0` and
+> as _decreases_, so `ared = f(x) - f(x_new) > 0` and
 > `pred(t) = -⟨∇f, d(t)⟩ > 0` for a descent step; `ρ > 0` indicates progress.
-> **Caveat (known issue):** on QQN's *curved* path the radial clip measures
+> **Caveat (known issue):** on QQN's _curved_ path the radial clip measures
 > chord length `‖x_new − x‖` while the predicted-reduction model integrates
 > along arc length. This chord/arc mismatch makes the naive `ρ` an
 > underestimate, causing the adaptive radius to **over-shrink** with
 > deep-memory oracles. Prefer a fixed radius until this is resolved; see
 > [`conclusions.md`](../conclusions.md).
 
-* **Config**: `TrustRegion(radius=1.0, radius_max=1e3, adaptive=True)`.
+- **Config**: `TrustRegion(radius=1.0, radius_max=1e3, adaptive=True)`.
 
 ### 3. Box / Min-Max Region (valid parameter ranges)
 
 Enforces elementwise bounds `lo ≤ x_new ≤ hi`.
 
-* **State**: none; `lo`/`hi` are static config (scalars or pytrees broadcast
+- **State**: none; `lo`/`hi` are static config (scalars or pytrees broadcast
   to the parameter structure).
-* **Projection**:
+- **Projection**:
 
   ```
   y = clip(candidate, lo, hi)
   ```
 
-* **Config**: `BoxRegion(lo=-inf, hi=+inf)`.
-* **Notes**: Bounds may be `None` on either side (mapped to ±inf).
+- **Config**: `BoxRegion(lo=-inf, hi=+inf)`.
+- **Notes**: Bounds may be `None` on either side (mapped to ±inf).
 
 ### 4. Combinator Regions
 
 Compose multiple regions into one.
 
-* **`Sequential([R1, R2, ...])`**: Apply projections in order,
+- **`Sequential([R1, R2, ...])`**: Apply projections in order,
   `project = Rk ∘ ... ∘ R1`. State is a tuple of child states; `update`
   fans out to children. Intended for stacking independent constraints
   (e.g. box ∩ trust-region).
-* **`Intersection([...])`** *(stretch)*: For regions admitting cheap
+- **`Intersection([...])`** _(stretch)_: For regions admitting cheap
   alternating projection (Dykstra-style), iterate a fixed, static number of
   passes to approximate projection onto the intersection. Default 1 pass
   reduces to `Sequential`.
@@ -194,7 +194,7 @@ Constrains the search direction so it does **not** increase the loss on a
 secondary dataset/objective `g`, helping preserve fitness on a main dataset
 while fine-tuning on a specialized one.
 
-* **Idea**: Given the secondary gradient `∇g(x)`, project the candidate step
+- **Idea**: Given the secondary gradient `∇g(x)`, project the candidate step
   onto the half-space `{ s : ⟨∇g, s⟩ ≤ 0 }`:
 
   ```
@@ -206,9 +206,10 @@ while fine-tuning on a specialized one.
   ```
 
   i.e. remove only the component of the step that would increase `g`.
-* **Cost**: Requires one extra gradient evaluation of `g` per projection;
+
+- **Cost**: Requires one extra gradient evaluation of `g` per projection;
   gate behind explicit opt-in config.
-* **Status**: experimental; not part of the initial release surface.
+- **Status**: experimental; not part of the initial release surface.
 
 ---
 
@@ -285,30 +286,30 @@ a no-op update, so existing state layouts are unaffected when regions are off.
 
 ## Testing Strategy
 
-* **Projection correctness** (unit, per region):
-  * Box: outputs within `[lo, hi]`; idempotence `project ∘ project == project`.
-  * Trust: `‖y − x‖ ≤ radius + eps`; no-op when step already inside.
-  * Orthant: sign preservation; zeros where sign flips.
-* **Identity equivalence**: `region=None` reproduces baseline trajectories
-   on Rosenbrock (numerically equivalent up to floating-point reordering).
-* **Descent preservation**: with a region, the line search still returns a
+- **Projection correctness** (unit, per region):
+  - Box: outputs within `[lo, hi]`; idempotence `project ∘ project == project`.
+  - Trust: `‖y − x‖ ≤ radius + eps`; no-op when step already inside.
+  - Orthant: sign preservation; zeros where sign flips.
+- **Identity equivalence**: `region=None` reproduces baseline trajectories
+  on Rosenbrock (numerically equivalent up to floating-point reordering).
+- **Descent preservation**: with a region, the line search still returns a
   step with `f(y) ≤ f(x)` (or rejects), verified on convex quadratics.
-* **Trust-region adaptation**: radius grows/shrinks with `ρ` on a known
+- **Trust-region adaptation**: radius grows/shrinks with `ρ` on a known
   quadratic; converges to unconstrained optimum when `Δ` is large.
-* **Combinator**: `Sequential([Box, Trust])` output satisfies both
+- **Combinator**: `Sequential([Box, Trust])` output satisfies both
   constraints.
-* **Transform compatibility**: every region passes through `jit`, `vmap`
+- **Transform compatibility**: every region passes through `jit`, `vmap`
   (batched starting points), and `grad` (differentiate through `solver.run`).
 
 ---
 
 ## Open Questions
 
-* Should the predicted reduction for trust-region `ρ` use the QQN quadratic
+- Should the predicted reduction for trust-region `ρ` use the QQN quadratic
   path model directly, or a separate local quadratic? (Initial: use the
   along-path directional model.)
-* For `Orthant`, how should `t`-search interact with sign-flips that
+- For `Orthant`, how should `t`-search interact with sign-flips that
   discontinuously change `d_R(t)`? (Initial: project pointwise and rely on the
   line search's sufficient-decrease check; revisit if non-smoothness hurts.)
-* Intersection projection iteration count: fixed static `k` vs. tolerance —
+- Intersection projection iteration count: fixed static `k` vs. tolerance —
   fixed `k` chosen for `jit` friendliness.

@@ -29,12 +29,14 @@ condition.
 ## 2. Metropolis Acceptance — `_metropolis_accept`
 
 ### Purpose
+
 Provides a simulated-annealing-inspired escape mechanism. When a
 candidate step increases the objective (`ΔE > 0`), it may still be
 accepted with probability `exp(−ΔE / T)`, allowing the optimizer to
 escape shallow local minima.
 
 ### Algorithm
+
 Given the energy change `ΔE`, temperature `T`, PRNG `key`, and `dtype`:
 
 ```
@@ -48,6 +50,7 @@ return accepted, key
 ```
 
 ### Implementation Notes
+
 - **Guarded division:** `safe_t = max(T, 1e-12)` prevents division by
   zero while remaining differentiable-friendly and branch-free.
 - **Branch-free selection:** `use_temp = T > 0` gates acceptance via
@@ -59,11 +62,12 @@ return accepted, key
   (improvement) case, where `exp` may exceed 1.
 
 ### Behavior Summary
-| Condition        | Result                                   |
-|------------------|------------------------------------------|
-| `T <= 0`         | Never accepts (`accepted = False`)       |
-| `ΔE <= 0`        | High acceptance probability (`p → 1`)    |
-| `ΔE > 0`, `T` big| Moderate/high acceptance probability     |
+
+| Condition           | Result                                |
+| ------------------- | ------------------------------------- |
+| `T <= 0`            | Never accepts (`accepted = False`)    |
+| `ΔE <= 0`           | High acceptance probability (`p → 1`) |
+| `ΔE > 0`, `T` big   | Moderate/high acceptance probability  |
 | `ΔE > 0`, `T` small | Low acceptance probability            |
 
 ---
@@ -79,13 +83,13 @@ JIT compilation requires static shapes, probe results are stored in
 Given a flat parameter vector `params` (length `n`) and capacity
 `max_probes`, returns a 5-tuple of buffers:
 
-| Buffer         | Shape                | dtype           | Init    |
-|----------------|----------------------|-----------------|---------|
-| `probe_params` | `(max_probes, n)`    | `params.dtype`  | `0`     |
-| `probe_grads`  | `(max_probes, n)`    | `params.dtype`  | `0`     |
-| `probe_valid`  | `(max_probes,)`      | `bool`          | `False` |
-| `probe_values` | `(max_probes,)`      | `params.dtype`  | `+inf`  |
-| `probe_alphas` | `(max_probes,)`      | `params.dtype`  | `0`     |
+| Buffer         | Shape             | dtype          | Init    |
+| -------------- | ----------------- | -------------- | ------- |
+| `probe_params` | `(max_probes, n)` | `params.dtype` | `0`     |
+| `probe_grads`  | `(max_probes, n)` | `params.dtype` | `0`     |
+| `probe_valid`  | `(max_probes,)`   | `bool`         | `False` |
+| `probe_values` | `(max_probes,)`   | `params.dtype` | `+inf`  |
+| `probe_alphas` | `(max_probes,)`   | `params.dtype` | `0`     |
 
 Initializing values to `+inf` guarantees that unfilled slots are never
 mistakenly selected as the "best" candidate during a subsequent
@@ -104,6 +108,7 @@ for each buffer B with value x:
 ```
 
 ### Implementation Notes
+
 - **Out-of-range safety:** `idx` is always clipped to a valid index so
   the functional `.at[idx].set(...)` update never traces an
   out-of-bounds access. The `in_range` mask then discards the write if

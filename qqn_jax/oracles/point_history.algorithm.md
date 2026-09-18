@@ -12,11 +12,11 @@ layers built on immutable `NamedTuple` array containers.
 
 Historically each QN oracle re-implemented:
 
-* ordering of line-search probes by step size `alpha`,
-* masking of invalid probes,
-* capping the number of collinear probes folded into an update
+- ordering of line-search probes by step size `alpha`,
+- masking of invalid probes,
+- capping the number of collinear probes folded into an update
   (the old `_ordered_probe_secants` helper),
-* anchoring / differencing to derive curvature pairs `(s, y)`.
+- anchoring / differencing to derive curvature pairs `(s, y)`.
 
 Consolidating these into a single module yields one source of truth,
 reduces bugs, and keeps the numerics consistent between oracles.
@@ -28,30 +28,30 @@ reduces bugs, and keeps the numerics consistent between oracles.
 A plain `NamedTuple` of arrays representing an ordered batch of measured
 points. Invariants:
 
-* All sequences run **oldest-first**, i.e. increasing line-search `alpha`.
-* The **accepted iterate is always the final entry** and always valid.
-* An **anchor** point (`anchor_params`, `anchor_grad`) captures the iterate
-  *before* the step (`d'(0)` anchor), used to form the first delta.
+- All sequences run **oldest-first**, i.e. increasing line-search `alpha`.
+- The **accepted iterate is always the final entry** and always valid.
+- An **anchor** point (`anchor_params`, `anchor_grad`) captures the iterate
+  _before_ the step (`d'(0)` anchor), used to form the first delta.
 
 Fields:
 
-| Field           | Shape    | Meaning                                    |
-|-----------------|----------|--------------------------------------------|
-| `params_seq`    | `(k, n)` | iterates                                   |
-| `grad_seq`      | `(k, n)` | gradients at those iterates                |
-| `alpha_seq`     | `(k,)`   | line-search step sizes (accepted last)     |
-| `valid_seq`     | `(k,)`   | boolean validity mask                      |
-| `anchor_params` | `(n,)`   | iterate before the step                    |
-| `anchor_grad`   | `(n,)`   | gradient at the anchor                     |
+| Field           | Shape    | Meaning                                |
+| --------------- | -------- | -------------------------------------- |
+| `params_seq`    | `(k, n)` | iterates                               |
+| `grad_seq`      | `(k, n)` | gradients at those iterates            |
+| `alpha_seq`     | `(k,)`   | line-search step sizes (accepted last) |
+| `valid_seq`     | `(k,)`   | boolean validity mask                  |
+| `anchor_params` | `(n,)`   | iterate before the step                |
+| `anchor_grad`   | `(n,)`   | gradient at the anchor                 |
 
 ### Layer 2 — `SecantStoreView` (cached derived view)
 
 A thin, **cached** view over one `PublishedPoints` batch that computes the
 curvature information oracles consume, exactly once:
 
-* **Chained (pairwise-local) secants** `s_i`, `y_i`
-* **Anchored secants** `Δx_i = x_t − x_i`, `Δg_i = ∇f_t − ∇f_i`
-* The **newest accepted** `(params, grad)` and its secant pair.
+- **Chained (pairwise-local) secants** `s_i`, `y_i`
+- **Anchored secants** `Δx_i = x_t − x_i`, `Δg_i = ∇f_t − ∇f_i`
+- The **newest accepted** `(params, grad)` and its secant pair.
 
 Because the derived arrays are stored, an oracle folding them into state
 pays the anchoring / differencing cost only once.
@@ -68,13 +68,13 @@ an ordered, validity-masked batch.
    accepted-point-only update built directly from `info`.
 
 2. **Replay capping (optional).** When `max_replay` is provided, keep only
-   the probes *closest to the accepted step* — those with the largest
+   the probes _closest to the accepted step_ — those with the largest
    `alpha` among valid probes:
 
-   * Rank invalid probes to `-inf` so they sort last.
-   * `argsort(-ranked_alpha)` in descending order; take the first
+   - Rank invalid probes to `-inf` so they sort last.
+   - `argsort(-ranked_alpha)` in descending order; take the first
      `n_keep = min(max_replay, k)` indices.
-   * Subselect params/grads/valid/alphas by those indices.
+   - Subselect params/grads/valid/alphas by those indices.
 
    This bounds how many collinear probes fold into an update.
 
@@ -118,28 +118,28 @@ preceding point (a chained BB1-style secant).
 
 ## Design Rationale & Discussion
 
-* **JIT-friendliness.** All containers are `NamedTuple`s of arrays and all
+- **JIT-friendliness.** All containers are `NamedTuple`s of arrays and all
   operations are functional (`jnp` ops, no Python mutation), so the objects
   compose cleanly with `jax.lax` control flow. There is no in-place state.
 
-* **Masking vs. dynamic shapes.** Rather than dropping invalid probes
+- **Masking vs. dynamic shapes.** Rather than dropping invalid probes
   (which would produce data-dependent shapes and break `jit`), the module
   keeps fixed-size arrays and encodes validity via `valid_seq` plus sentinel
   values (`±inf`) during sorting/selection.
 
-* **Single accepted-point fallback.** Returning `None` from `publish` when
+- **Single accepted-point fallback.** Returning `None` from `publish` when
   probes are unpopulated cleanly separates the batched path from the trivial
   single-secant path, keeping callers simple.
 
-* **Separation of concerns.** `publish` owns ordering/masking/capping;
+- **Separation of concerns.** `publish` owns ordering/masking/capping;
   `secant_view` owns differencing/anchoring; oracles only request the flavor
   of secant they need. This eliminates duplicated, drift-prone logic.
 
 ## Potential Impacts & Follow-ups
 
-* Oracles previously using `_ordered_probe_secants` should migrate to
+- Oracles previously using `_ordered_probe_secants` should migrate to
   `publish` + `secant_view`.
-* `publish` depends on the `OracleInfo` fields: `probe_params`,
+- `publish` depends on the `OracleInfo` fields: `probe_params`,
   `probe_grads`, `probe_alphas`, `probe_valid`, `new_params`, `new_grad`,
   `step_size`, `params`, `grad`. Changes to that contract must be reflected
   here.

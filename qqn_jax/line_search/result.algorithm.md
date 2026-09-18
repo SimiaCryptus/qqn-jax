@@ -11,8 +11,8 @@ new_params = params + α · d
 ```
 
 sufficiently reduces the objective function (e.g. satisfying the Armijo /
-Wolfe conditions). This structure carries both the *primary* result of the
-search and *auxiliary probe data* collected along the search path, which can
+Wolfe conditions). This structure carries both the _primary_ result of the
+search and _auxiliary probe data_ collected along the search path, which can
 be fed back into an optimizer's curvature memory (for example, an oracle or
 quasi-Newton estimator).
 
@@ -24,13 +24,13 @@ primitives, and its leaves are traced/transformed transparently.
 
 ### Primary results
 
-| Field        | Type          | Description                                                        |
-|--------------|---------------|--------------------------------------------------------------------|
-| `step_size`  | `jnp.ndarray` | The chosen step size `α`.                                          |
-| `new_value`  | `jnp.ndarray` | Objective value at `params + α·d`.                                 |
-| `new_grad`   | `jnp.ndarray` | Gradient of the objective at `params + α·d`.                       |
-| `new_params` | `jnp.ndarray` | The updated parameters `params + α·d`.                             |
-| `done`       | `jnp.ndarray` | Boolean flag: whether the search satisfied its stopping conditions.|
+| Field        | Type          | Description                                                         |
+| ------------ | ------------- | ------------------------------------------------------------------- |
+| `step_size`  | `jnp.ndarray` | The chosen step size `α`.                                           |
+| `new_value`  | `jnp.ndarray` | Objective value at `params + α·d`.                                  |
+| `new_grad`   | `jnp.ndarray` | Gradient of the objective at `params + α·d`.                        |
+| `new_params` | `jnp.ndarray` | The updated parameters `params + α·d`.                              |
+| `done`       | `jnp.ndarray` | Boolean flag: whether the search satisfied its stopping conditions. |
 
 ### Probe buffers (auxiliary, optional)
 
@@ -40,14 +40,14 @@ for `jit` compilation and `lax` loops, so probe storage is pre-allocated to a
 maximum count (`max_probes`) rather than grown dynamically. Unused slots are
 masked out via `probe_valid`.
 
-| Field          | Shape                | Description                                                              |
-|----------------|----------------------|--------------------------------------------------------------------------|
-| `probe_params` | `(max_probes, n)`    | Parameter points evaluated along the search path.                        |
-| `probe_grads`  | `(max_probes, n)`    | Gradients at each probe point.                                           |
-| `probe_valid`  | `(max_probes,)`      | Boolean mask marking which probe slots are filled/valid.                 |
-| `probe_values` | `(max_probes,)`      | Objective values at each probe point.                                    |
-| `probe_alphas` | `(max_probes,)`      | Step sizes `α` corresponding to each probe.                              |
-| `num_evals`    | scalar               | Number of function/gradient evaluations performed during the search.     |
+| Field          | Shape             | Description                                                          |
+| -------------- | ----------------- | -------------------------------------------------------------------- |
+| `probe_params` | `(max_probes, n)` | Parameter points evaluated along the search path.                    |
+| `probe_grads`  | `(max_probes, n)` | Gradients at each probe point.                                       |
+| `probe_valid`  | `(max_probes,)`   | Boolean mask marking which probe slots are filled/valid.             |
+| `probe_values` | `(max_probes,)`   | Objective values at each probe point.                                |
+| `probe_alphas` | `(max_probes,)`   | Step sizes `α` corresponding to each probe.                          |
+| `num_evals`    | scalar            | Number of function/gradient evaluations performed during the search. |
 
 Here `n` is the dimensionality of the parameter vector.
 
@@ -69,7 +69,7 @@ minimal result (just the primary fields) when probe collection is not needed.
 ### Why fixed-size probe buffers?
 
 JAX's tracing model requires static shapes. A line search may probe a
-variable number of candidate step sizes, but the *storage* must be allocated
+variable number of candidate step sizes, but the _storage_ must be allocated
 to a compile-time constant `max_probes`. The `probe_valid` mask distinguishes
 genuinely filled slots from padding, so downstream consumers (e.g. curvature
 memory updates) can ignore stale/unused entries.

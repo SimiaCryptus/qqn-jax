@@ -7,7 +7,7 @@
 ## Setup
 
 | Setting        | Value                                     |
-|----------------|-------------------------------------------|
+| -------------- | ----------------------------------------- |
 | Dataset        | Fashion-MNIST (10 classes)                |
 | Architecture   | `x -> 128 -> 128 -> 10` (2 hidden layers) |
 | Activation     | **sigmoid** (non-convex objective)        |
@@ -20,7 +20,7 @@
 
 Backend fell back to **CPU** (no CUDA jaxlib), so wall-clock numbers reflect CPU execution. **No optimizer reached the
 1e-2 target** within 45 s — every run is time-budget exhausted (or an early plateau/divergence). Rankings below are
-therefore by *final loss achieved within budget*.
+therefore by _final loss achieved within budget_.
 
 ## Headline Result
 
@@ -28,7 +28,7 @@ The **QQN + deep L-BFGS-oracle** family sweeps the top of the board. The five be
 variants, edging out standalone L-BFGS and dramatically beating Adam, SGD, and every momentum/path-momentum oracle.
 
 | Rank | Optimizer    | Final Loss | Iters | Train Acc | Test Acc | ms/it |
-|------|--------------|------------|-------|-----------|----------|-------|
+| ---- | ------------ | ---------- | ----- | --------- | -------- | ----- |
 | 1    | QQN-L10-Fix  | 8.843e-02  | 3852  | 1.0000    | 0.8460   | 11.68 |
 | 2    | QQN-L10-Temp | 8.848e-02  | 3796  | 1.0000    | 0.8450   | 11.85 |
 | 3    | QQN-L10-Arm  | 8.894e-02  | 3557  | 1.0000    | 0.8585   | 12.65 |
@@ -42,7 +42,7 @@ variants, edging out standalone L-BFGS and dramatically beating Adam, SGD, and e
 
 ## Key Observations
 
-### 1. QQN-L10 wins on both iterations *and* wall-clock cost per iteration
+### 1. QQN-L10 wins on both iterations _and_ wall-clock cost per iteration
 
 Every top QQN-L10 variant is **cheaper per iteration** than standalone L-BFGS (~11.7–12.7 ms/it vs. 20.98 ms/it). This
 is the expected effect of the bare Armijo/backtracking inner search costing ~1.0–1.1 evals/it, whereas L-BFGS's Optax
@@ -62,14 +62,14 @@ exactly as the algorithm write-up predicts.
 From the wall-clock convergence profile (seconds to reach each loss):
 
 | Optimizer    | ≤1.0 | ≤0.5 | ≤0.2 | ≤0.1     |
-|--------------|------|------|------|----------|
+| ------------ | ---- | ---- | ---- | -------- |
 | QQN-L10-Fix  | 1.27 | 1.74 | 3.36 | **9.72** |
 | QQN-L10-Temp | 1.83 | 2.30 | 3.92 | 10.29    |
 | L-BFGS       | 2.34 | 3.16 | 5.70 | 16.73    |
 | Adam         | 0.55 | 0.85 | 2.91 | —        |
 | SGD          | 9.18 | —    | —    | —        |
 
-Adam is fastest to the *coarse* milestones (≤0.5) but **never reaches 0.1** — it plateaus around `1.37e-01`. QQN-L10-Fix
+Adam is fastest to the _coarse_ milestones (≤0.5) but **never reaches 0.1** — it plateaus around `1.37e-01`. QQN-L10-Fix
 reaches 0.1 in under 10 s, ~1.7× faster than L-BFGS in wall-clock. This matches the paper's claim that the QQN advantage
 **widens as the target tightens** (the fine-tuning regime).
 
@@ -100,21 +100,21 @@ The `-S` (spline) variants (`QQN-L10-S`, `QQN-L10-Spl`, `QQN-L10-Arm-S`)
 reach `~1.00e-01`, slightly worse than the un-splined `~8.9e-02`. The extra probes (~67 ms/it vs. ~12 ms/it) cut
 iteration count roughly 5× (663 vs.
 
-3852) without a matching quality gain — on this smooth-ish objective the bare quadratic path already extracts the
+3852. without a matching quality gain — on this smooth-ish objective the bare quadratic path already extracts the
       available signal.
 
 ## Pareto Frontier (loss vs. time)
 
 The non-dominated set is dominated by QQN:
 
-  ```
-    QQN-L10-Fix-P   loss=2.30e+00  time=1.11s   (instant plateau — cheap but useless)
-    QQN-PathMom-SW  loss=1.52e+00  time=45.0s
-    QQN-PathMom-Fix-S loss=1.26e+00 time=45.0s
-    QQN-Mom         loss=3.45e-01  time=45.0s
-    QQN-L10-Temp    loss=8.85e-02  time=45.0s
-    QQN-L10-Fix     loss=8.84e-02  time=45.0s   ← best achievable loss
-  ```
+```
+  QQN-L10-Fix-P   loss=2.30e+00  time=1.11s   (instant plateau — cheap but useless)
+  QQN-PathMom-SW  loss=1.52e+00  time=45.0s
+  QQN-PathMom-Fix-S loss=1.26e+00 time=45.0s
+  QQN-Mom         loss=3.45e-01  time=45.0s
+  QQN-L10-Temp    loss=8.85e-02  time=45.0s
+  QQN-L10-Fix     loss=8.84e-02  time=45.0s   ← best achievable loss
+```
 
 Standalone L-BFGS, Adam, and SGD are all **dominated** by QQN-L10 on the loss-vs-time frontier.
 
@@ -123,8 +123,8 @@ Standalone L-BFGS, Adam, and SGD are all **dominated** by QQN-L10 on the loss-vs
 All top optimizers drive **train accuracy to 1.0000** (memorizing the 8k subset) while test accuracy clusters at
 **0.84–0.86**. Test accuracy is essentially decoupled from the final training loss among the leaders — the best test
 accuracy (0.8615, `QQN-Adam-Arm`) comes from an optimizer ranked
-~20th by training loss. This is an overfitting regime; the optimizer race is about *training-loss minimization
-efficiency*, not generalization.
+~20th by training loss. This is an overfitting regime; the optimizer race is about _training-loss minimization
+efficiency_, not generalization.
 
 ## Conclusions
 

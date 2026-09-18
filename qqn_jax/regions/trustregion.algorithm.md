@@ -8,7 +8,7 @@ that
 
     ‖x_new − x‖₂ ≤ Δ
 
-where `Δ` (the *trust-region radius*) is a scalar state variable. When a
+where `Δ` (the _trust-region radius_) is a scalar state variable. When a
 proposed step exceeds the radius, it is **radially clipped** back onto the
 boundary of the trust region rather than rejected outright. Optionally, the
 radius adapts over iterations based on how well a local model predicts the
@@ -29,15 +29,15 @@ dtype as the parameters.
 
 ## Parameters
 
-| Name         | Default | Meaning                                                        |
-|--------------|---------|----------------------------------------------------------------|
-| `radius`     | `1.0`   | Initial trust-region radius `Δ₀`.                              |
-| `radius_max` | `1e3`   | Upper bound on the radius when expanding.                      |
-| `adaptive`   | `True`  | If `False`, the radius is held fixed and `update` is a no-op.  |
-| `shrink`     | `0.5`   | Multiplicative factor applied to shrink the radius.            |
-| `expand`     | `2.0`   | Multiplicative factor applied to expand the radius.            |
-| `eta_lo`     | `0.1`   | Lower acceptance threshold for the reduction ratio `ρ`.        |
-| `eta_hi`     | `0.75`  | Upper threshold above which expansion is considered.           |
+| Name         | Default | Meaning                                                       |
+| ------------ | ------- | ------------------------------------------------------------- |
+| `radius`     | `1.0`   | Initial trust-region radius `Δ₀`.                             |
+| `radius_max` | `1e3`   | Upper bound on the radius when expanding.                     |
+| `adaptive`   | `True`  | If `False`, the radius is held fixed and `update` is a no-op. |
+| `shrink`     | `0.5`   | Multiplicative factor applied to shrink the radius.           |
+| `expand`     | `2.0`   | Multiplicative factor applied to expand the radius.           |
+| `eta_lo`     | `0.1`   | Lower acceptance threshold for the reduction ratio `ρ`.       |
+| `eta_hi`     | `0.75`  | Upper threshold above which expansion is considered.          |
 
 A small constant `eps = 1e-12` guards against division by zero.
 
@@ -103,7 +103,7 @@ the update proceeds:
 
 A conventional trust-region method shrinks aggressively (factor `0.25`) on
 the common threshold `ρ < 0.25`. The docstring records an important subtlety
-("Andromeda gradient-clusters"): on a *curved* optimization path the radius
+("Andromeda gradient-clusters"): on a _curved_ optimization path the radius
 constrains the **chord length** (straight-line distance) while the predicted
 reduction is integrated along the **arc length**. These are different
 coordinates, so a naive `ρ < 0.25` shrink rule over-reacts to the mismatch
@@ -112,7 +112,7 @@ and can stall progress.
 This implementation therefore:
 
 - **(a)** only shrinks on a genuinely poor ratio, `ρ < eta_lo` (`0.1`),
-- **(b)** shrinks *gently* using `shrink = 0.5` rather than `0.25`, and
+- **(b)** shrinks _gently_ using `shrink = 0.5` rather than `0.25`, and
 - **(c)** holds the radius across the wide acceptable band `[eta_lo, eta_hi]`
   so the adaptive feedback does not react to the chord/arc discrepancy.
 

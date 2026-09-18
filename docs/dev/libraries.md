@@ -115,7 +115,7 @@ If the machine has no internet access, download the dataset elsewhere and
 place the files in the cache directory the loader expects:
 
 - `torchvision` default: `./data/MNIST/raw/`
-- `tf.keras` default:    `~/.keras/datasets/mnist.npz`
+- `tf.keras` default: `~/.keras/datasets/mnist.npz`
 
 The four raw MNIST files are:
 

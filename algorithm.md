@@ -7,7 +7,7 @@ reframes the classical "which direction?" question of numerical optimization
 into "where on the curve?". Rather than committing to a single search
 direction per iteration — gradient descent, momentum, or a quasi-Newton
 step — QQN constructs a continuous quadratic path that smoothly interpolates
-between the steepest-descent direction and an *oracle* direction, then lets a
+between the steepest-descent direction and an _oracle_ direction, then lets a
 line search discover the optimal blend automatically. The central
 architectural contribution is not a single algorithm but a **factoring** of
 optimization into four conceptually orthogonal, independently swappable
@@ -29,18 +29,18 @@ and wall-clock time to target on smooth, ill-conditioned objectives.
 This paper has two intertwined goals. The first is expository: to discuss a
 range of optimization methods and explain how they relate to one another
 through a single unifying lens. The second is constructive: to introduce a
-new framework for building *pluggable* optimizers, in which the tangled
+new framework for building _pluggable_ optimizers, in which the tangled
 concerns of a classical monolithic method are separated into independently
 composable strategies.
 
 Unconstrained smooth optimization has long been dominated by a trade-off
 between two families of methods. First-order methods (gradient descent,
 momentum) use only the gradient `∇f(x)`. They are cheap, memory-light, and
-*robust*: the negative gradient is always a descent direction. But they
+_robust_: the negative gradient is always a descent direction. But they
 converge slowly on ill-conditioned problems whose loss landscapes form long,
 narrow valleys. Second-order and quasi-Newton methods (Newton, BFGS, L-BFGS)
 use curvature information `H ≈ ∇²f⁻¹` to take larger, better-aimed steps.
-They converge *fast* (superlinearly near a minimum) but are *fragile*: the
+They converge _fast_ (superlinearly near a minimum) but are _fragile_: the
 quasi-Newton direction `-H∇f` is only guaranteed to descend when `H` is
 positive-definite — a condition that fails on non-convex objectives or when
 the curvature history is stale or degenerate.
@@ -48,7 +48,7 @@ the curvature history is stale or degenerate.
 The classical reconciliation is to **pick one direction and then run a line
 search** along it. If the quasi-Newton direction is good, the line search
 accepts a full step; if it is bad, the search backtracks. But this still
-commits to a *single* direction per iteration. When the oracle direction is
+commits to a _single_ direction per iteration. When the oracle direction is
 poor, a backtracking search along it can waste evaluations without ever
 exploring the reliable gradient direction.
 
@@ -65,12 +65,12 @@ d(t) = t(1 - t)(-∇f) + t²(-H∇f),   t ∈ [0, 1]
 This single curve has three decisive properties:
 
 - `d(0) = 0` — the path starts at the current iterate `x`.
-- `d'(0) = -∇f` — the path *begins* tangent to steepest descent, so it is
+- `d'(0) = -∇f` — the path _begins_ tangent to steepest descent, so it is
   guaranteed to decrease `f` for small `t` whenever `∇f ≠ 0`.
-- `d(1) = -H∇f` — the path *ends* exactly at the quasi-Newton (oracle) step.
+- `d(1) = -H∇f` — the path _ends_ exactly at the quasi-Newton (oracle) step.
 
-The line search then walks `t ∈ [0, 1]` directly. Near `t = 0` the path *is*
-gradient descent (robustness); near `t = 1` it *is* the quasi-Newton step
+The line search then walks `t ∈ [0, 1]` directly. Near `t = 0` the path _is_
+gradient descent (robustness); near `t = 1` it _is_ the quasi-Newton step
 (speed). The search discovers the right blend automatically, with no manual
 tuning, and inherits global convergence from the gradient tangent while
 retaining superlinear behavior when the oracle direction dominates.
@@ -96,9 +96,9 @@ This paper contributes two categories of new components:
 
 The deeper contribution is architectural rather than mathematical. Classical
 optimization is a literature of monolithic methods — each proven, none of
-them *factored*. QQN treats four tangled concerns (direction, oracle,
+them _factored_. QQN treats four tangled concerns (direction, oracle,
 search, region) as **independently swappable strategies** behind small,
-pure-functional interfaces. The parabola itself *falls out* of that
+pure-functional interfaces. The parabola itself _falls out_ of that
 decomposition: once you stop thinking "L-BFGS is an algorithm" and start
 thinking "the direction is a component and the search is a component," the
 question "what curve connects them?" becomes unavoidable, and the straight
@@ -209,11 +209,11 @@ acceleration oracle — the variational ideal that L-BFGS approximates.
 
 Oracles compose. The **`Fallback([O₁, O₂, …])`** combinator uses the first
 oracle's direction when it is valid, otherwise falls back to the next. Here
-validity is *descent*, not mere non-zeroness: a finite, non-zero
+validity is _descent_, not mere non-zeroness: a finite, non-zero
 quasi-Newton direction that points uphill (`⟨∇f, d⟩ ≥ 0`) betrays a
 degenerate curvature estimate and triggers the fallback. All selection uses
 `jnp.where` / `lax.select` — no Python conditionals — so the combinator stays
-`jit`-friendly, and a terminal safety net returns `-∇f` if *every* child
+`jit`-friendly, and a terminal safety net returns `-∇f` if _every_ child
 produces an invalid direction.
 
 A canonical example is `Fallback([LBFGSOracle(50), SecantOracle()])`: the
@@ -237,9 +237,9 @@ of the child list encodes priority and is the only structural choice.
 ### 3.3 Orthogonal Concern: Feeding Line-Search Probes to the Oracle
 
 An optional, orthogonal enhancement forwards every gradient evaluated
-*during the line search* — not just the accepted point — into the oracle's
+_during the line search_ — not just the accepted point — into the oracle's
 curvature memory. Because the line search probes lie on the single ray
-`x + α·d`, they are collinear and only ever re-estimate curvature *along*
+`x + α·d`, they are collinear and only ever re-estimate curvature _along_
 `d`. Replaying too many of them would flush genuine cross-iteration
 curvature from a fixed-size buffer, so the replay count is capped and gated:
 only probes that (a) strictly decrease the objective relative to the current
@@ -265,7 +265,7 @@ x + α·direction,   α ∈ [0, 1]
 ```
 
 It keeps the lowest-value feasible sample found. This is the deliberate
-opposite of the spline: where the spline reuses every probe's *gradient*,
+opposite of the spline: where the spline reuses every probe's _gradient_,
 the linear refinement throws that information away and interpolates
 value-only. When the direction degenerates to the negated gradient (no
 genuine oracle point), the samples still interpolate along the gradient ray,
@@ -274,7 +274,7 @@ baseline against which the value of the gradient information can be measured.
 
 ### 4.2 Quadratic
 
-The quadratic path is the simplest path that *follows the gradient*. It is
+The quadratic path is the simplest path that _follows the gradient_. It is
 the vector-valued quadratic
 
 ```
@@ -285,7 +285,7 @@ d(t) = -t(1-t)·∇f - t²·H∇f
 whose endpoints and initial tangent were derived in Section 1.2. Because
 `d'(0) = -∇f`, the directional derivative of `f` along the path at the
 origin is `⟨∇f, d'(0)⟩ = -‖∇f‖² ≤ 0`. This is what anchors QQN's global
-convergence: regardless of how poor the oracle direction is, the *beginning*
+convergence: regardless of how poor the oracle direction is, the _beginning_
 of the path always decreases `f`.
 
 The key properties bear restating:
@@ -297,20 +297,20 @@ The key properties bear restating:
 
 The points along `d(t)` are **states**, not directions to be re-scaled by a
 separate inner line search. The line search traverses the parameter
-`t ∈ [0, 1]` *directly*: each probe `x + d(t)` is a state on the curve. There
+`t ∈ [0, 1]` _directly_: each probe `x + d(t)` is a state on the curve. There
 is no discretized "blend grid" and no per-grid-point inner search — the curve
 itself is the one-dimensional search space.
 
 > **Invariance to rescaling.** Rescaling the gradient (or the oracle
-> direction) does *not* change the geometric path that `d(t)` traces through
-> parameter space. Scaling only distorts the *parameterization* — how the
+> direction) does _not_ change the geometric path that `d(t)` traces through
+> parameter space. Scaling only distorts the _parameterization_ — how the
 > scalar `t` maps onto arc length — but the set of reachable states is
 > invariant. This is why it is meaningless to "re-search" a chosen `t` with
 > an inner line search that rescales `d(t)`.
 
 ### 4.3 Spline
 
-The spline path extends the quadratic by utilizing *all* gradient
+The spline path extends the quadratic by utilizing _all_ gradient
 evaluations. Every probe during the line search yields both a fitness value
 `f(d(t))` and a directional derivative `m = ⟨∇f, d'(t)⟩`. The standard
 quadratic-path search discards much of this information after each step; the
@@ -351,15 +351,15 @@ flow. The terrain analogy is instructive: the spline models a watercourse,
 and a valley is the same valley whether traversed upstream or downstream — so
 we treat orientation as a symmetric feature.
 
-> **Soundness caveat.** Reflecting a *measured* directional derivative is a
+> **Soundness caveat.** Reflecting a _measured_ directional derivative is a
 > heuristic, not a proven-safe operation. Safety rests entirely on the outer
-> line search: the spline only ever *proposes* candidates, and a candidate is
+> line search: the spline only ever _proposes_ candidates, and a candidate is
 > accepted **only if it strictly improves fitness**. The descent guarantee is
 > therefore inherited from the inner search's sufficient-decrease test, not
 > from the reflection rule.
 
-Crucially, the spline is **not** a competing line search but an *expanded
-definition of the curve* that **wraps** any inner search
+Crucially, the spline is **not** a competing line search but an _expanded
+definition of the curve_ that **wraps** any inner search
 (`spline_wrap(inner)`). Because the path `d(t_i)` is consistent across all
 measured points, every probe — regardless of the underlying line search —
 can be reused as a control point. The wrapper first runs the inner search,
@@ -383,17 +383,18 @@ properties are realized in practice. The line search traverses the path over
   information `(s, y)` fed back into the L-BFGS oracle accurate and
   well-conditioned.
 - **Navigate the feasible path** — when a region is configured, evaluate the
-  *projected* candidate `project_R(x, x + d(t))`.
+  _projected_ candidate `project_R(x, x + d(t))`.
 
 Walking `t` directly is what lets QQN **automatically discover the right
 blend** of gradient and oracle without manual tuning. The quality of the
 overall optimization is directly bounded by the quality of the line search.
+
 > **The line search is a permissive backup, not a gatekeeper.** A crucial
-> design stance: the line search exists *only* as a robust fallback against
+> design stance: the line search exists _only_ as a robust fallback against
 > blind steps — a safety net that guarantees progress when the quadratic
 > path's default step would overshoot or fail. It is therefore deliberately
 > **very permissive**. The Armijo constant `c1` is typically set to `1e-6`,
-> accepting *any* even slight decrease in the objective. The intent is not
+> accepting _any_ even slight decrease in the objective. The intent is not
 > to police the step against a demanding sufficient-decrease slope, but to
 > confirm the step is not actively harmful. A stringent line search would
 > waste evaluations keeping the iterate needlessly constrained to the path,
@@ -403,12 +404,11 @@ overall optimization is directly bounded by the quality of the line search.
 > misbehaves. In short: let the oracle do the work, and let the line search
 > catch it only when it stumbles.
 
-
 ### 5.1 Temperature: Orthogonal Early Acceptance
 
 Orthogonal to the inner search strategy is a **temperature** parameter that
 layers a Metropolis-style stochastic acceptance on top of the Armijo test. A
-step that fails Armijo may still be accepted (an *uphill climb*) with
+step that fails Armijo may still be accepted (an _uphill climb_) with
 probability `exp(−ΔE / T)`, where `ΔE = f(x + α·d) − f(x)` and `T` is a
 geometrically-cooled temperature. This is used for early acceptance and
 exploration on non-convex landscapes. With the default `temperature = 0.0`
@@ -423,14 +423,14 @@ shrinks `α ← shrink·α` until the Armijo sufficient-decrease condition
 `f(x + α·d) ≤ f(x) + c1·α·⟨∇f, d⟩` holds or `max_iter` is reached.
 Implemented with `lax.while_loop` for JIT/vmap compatibility. Critically,
 `c1` defaults to a **very small** value (typically `1e-6`): the condition
-then accepts virtually *any* decrease, because the search is a backup that
+then accepts virtually _any_ decrease, because the search is a backup that
 only needs to reject genuinely bad steps, not enforce a demanding decrease
 target. This keeps QQN from squandering evaluations backtracking along a
 path the geometry has already aimed correctly.
 
 **Armijo-Wolfe (Strong Wolfe).** Delegates to Optax's zoom line search,
 enforcing both Armijo decrease and the strong curvature condition. This keeps
-L-BFGS updates well-conditioned but can *over-restrict* the quadratic-path
+L-BFGS updates well-conditioned but can _over-restrict_ the quadratic-path
 step on some benchmarks, so it is not the default.
 
 The framework additionally registers a **Hager-Zhang** approximate-Wolfe
@@ -439,7 +439,7 @@ unconditionally accepts the `t = 1` oracle point.
 
 ### 5.3 The Foreach (Wrapping) Strategy
 
-The spline and linear refinements are *foreach*-style wrappers that compose
+The spline and linear refinements are _foreach_-style wrappers that compose
 with any inner line search: they run the inner search first, then augment its
 result by probing additional candidates along the consistent path (Section
 4). Because they only ever accept a candidate that strictly improves on the
@@ -456,20 +456,20 @@ extra evaluations, which are tracked honestly in the eval accounting.
 
 ### 5.4 Available Strategies at a Glance
 
-| Name           | Method                  | Conditions               | Notes                                   |
-|----------------|-------------------------|--------------------------|-----------------------------------------|
-| `armijo` / `backtracking` | self-contained backtracking | Armijo sufficient decrease | robust default; `lax.while_loop`      |
-| `strong_wolfe` | Optax zoom              | Armijo + strong curvature | keeps L-BFGS well-conditioned; can over-restrict |
-| `hager_zhang`  | Optax backtracking      | approximate Wolfe        | robust approximate-Wolfe scheme         |
-| `fixed`        | constant step           | none                     | debugging / benchmarking baseline       |
-| `null`         | accept `t = 1`          | none                     | pure oracle-endpoint step               |
+| Name                      | Method                      | Conditions                 | Notes                                            |
+| ------------------------- | --------------------------- | -------------------------- | ------------------------------------------------ |
+| `armijo` / `backtracking` | self-contained backtracking | Armijo sufficient decrease | robust default; `lax.while_loop`                 |
+| `strong_wolfe`            | Optax zoom                  | Armijo + strong curvature  | keeps L-BFGS well-conditioned; can over-restrict |
+| `hager_zhang`             | Optax backtracking          | approximate Wolfe          | robust approximate-Wolfe scheme                  |
+| `fixed`                   | constant step               | none                       | debugging / benchmarking baseline                |
+| `null`                    | accept `t = 1`              | none                       | pure oracle-endpoint step                        |
 
 ---
 
 ## 6. Regions
 
 A **projective region** remaps a proposed update onto a feasible (or
-preferred) set *inside* the line-search loop. Rather than searching the raw
+preferred) set _inside_ the line-search loop. Rather than searching the raw
 path, the line search navigates the **projected path**:
 
 ```
@@ -496,11 +496,11 @@ reproduces OWL-QN.
 The **Trust-Region Sphere** enforces `‖x_new − x‖₂ ≤ Δ` by radially clipping
 the step. With `adaptive=True` the radius grows/shrinks according to the
 ratio `ρ = ared/pred` of actual to predicted reduction. The predicted
-reduction is the *exact* along-path model `pred(t) = −⟨∇f, d(t)⟩`, which
+reduction is the _exact_ along-path model `pred(t) = −⟨∇f, d(t)⟩`, which
 requires no separate curvature term because the path's curvature is already
 fully encoded in `d(t)`.
 
-> **Chord/arc caveat.** On QQN's *curved* path, the radial clip measures
+> **Chord/arc caveat.** On QQN's _curved_ path, the radial clip measures
 > chord length `‖x_new − x‖` while the predicted-reduction model integrates
 > along arc length. This mismatch makes a naive `ρ < 0.25` shrink rule
 > over-react. The implementation therefore shrinks only on a genuinely poor
@@ -614,17 +614,17 @@ The benchmark harness generates, for each optimizer configuration, a Pareto
 frontier (loss vs. time), an iteration-efficiency leaderboard, a cost-aware
 (evaluations-to-target) leaderboard, a target-sensitivity profile (iterations
 to reach each of a sequence of loss milestones), and inter-milestone cost
-breakdowns. Optimizer configurations are generated as the *cross product* of
+breakdowns. Optimizer configurations are generated as the _cross product_ of
 the four orthogonal axes — oracle × line-search × spline/linear × region ×
 probe-feeding — so the effect of each axis can be isolated.
 
 Empirically, on a 4-layer `tanh,gelu,tanh` MLP (335k params) trained
 full-batch on Fashion-MNIST, QQN with a **deep L-BFGS oracle** decisively
-wins both the iteration race *and* wall-clock to the `2e-2` loss target,
+wins both the iteration race _and_ wall-clock to the `2e-2` loss target,
 achieving a 2.64× iteration speedup over standalone L-BFGS while also being
 cheaper per iteration (16.08 ms/it vs 20.71 ms/it). The Pareto frontier is
-entirely QQN; standalone L-BFGS is dominated. The speedup *widens as the
-target tightens*, reflecting the second-order advantage in the fine-tuning
+entirely QQN; standalone L-BFGS is dominated. The speedup _widens as the
+target tightens_, reflecting the second-order advantage in the fine-tuning
 regime where first-order baselines exhaust their budget. Among oracle
 choices, the L-BFGS oracle wins — momentum, Anderson, and the matrix-free
 secant cannot match the dominant-subspace capture of a deep L-BFGS history on
@@ -640,8 +640,8 @@ contingent on a line search that satisfies sufficient-decrease conditions:
 
 - **Global convergence** — guaranteed by the steepest-descent contribution.
   Because `d'(0) = -∇f`, a valid decreasing step always exists along any path
-  `d(t)` for sufficiently small `α`, *regardless of oracle direction
-  quality*.
+  `d(t)` for sufficiently small `α`, _regardless of oracle direction
+  quality_.
 - **Superlinear convergence** — near the optimum, when the L-BFGS direction
   dominates (the selected `t` approaches `1`), QQN inherits L-BFGS's
   superlinear behavior.
@@ -651,19 +651,19 @@ contingent on a line search that satisfies sufficient-decrease conditions:
 All three guarantees are contingent on the line search. The steepest-descent
 fallback provides global convergence only because the line search can always
 find a valid step along the path (which it can, given `d'(0) = -∇f`). The
-descent property is enforced *by* the line search. When a region is active,
-these guarantees hold on the *feasible* (projected) path `d_R(t)`.
-It bears emphasizing that these guarantees survive even a *very permissive*
+descent property is enforced _by_ the line search. When a region is active,
+these guarantees hold on the _feasible_ (projected) path `d_R(t)`.
+It bears emphasizing that these guarantees survive even a _very permissive_
 line search. A tiny Armijo constant (`c1 ≈ 1e-6`) is sufficient for
 monotone descent and global convergence: the theory requires only that each
-accepted step *decreases* `f`, not that it capture a large fraction of the
+accepted step _decreases_ `f`, not that it capture a large fraction of the
 predicted decrease. The permissiveness is thus not a compromise against the
 guarantees but a practical consequence of them — the line search is a
 backstop, and a backstop need only catch outright failures.
 
-Notably, the *hybrid algorithm itself* requires only **`C⁰` continuity along
+Notably, the _hybrid algorithm itself_ requires only **`C⁰` continuity along
 the path** to make monotone progress — the sufficient-decrease test compares
-function *values*. Smoothness sharpens the rate proofs and strengthens the
+function _values_. Smoothness sharpens the rate proofs and strengthens the
 oracle but is not a precondition for descent, making QQN well-suited to
 piecewise-smooth objectives (ReLU networks, max-pooling, hinge/L1 terms).
 
@@ -726,7 +726,7 @@ starts looking like a hard-coded default nobody refactored.
 
 ## References
 
-- Nocedal, J. & Wright, S. *Numerical Optimization* — L-BFGS two-loop recursion (Algorithm 7.4).
+- Nocedal, J. & Wright, S. _Numerical Optimization_ — L-BFGS two-loop recursion (Algorithm 7.4).
 - Broyden–Fletcher–Goldfarb–Shanno (BFGS) and limited-memory L-BFGS.
 - Trust-region methods (quadratic models, adaptive radius via `ρ = ared/pred`).
 - Wolfe-condition line searches; Armijo backtracking.

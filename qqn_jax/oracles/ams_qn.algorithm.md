@@ -4,7 +4,7 @@
 
 The **Anchored Multi-Secant Quasi-Newton** oracle is a matrix-free
 quasi-Newton direction generator. Instead of building curvature
-information from *pairwise-adjacent* secant pairs, it re-anchors the
+information from _pairwise-adjacent_ secant pairs, it re-anchors the
 entire stored history at the **current iterate** and solves a small
 weighted least-squares system for the search direction.
 
@@ -26,7 +26,7 @@ When the optimization trajectory oscillates (e.g. along a stiff/ill
 conditioned direction), adjacent secants tend to cancel, producing a
 noisy, near-zero chord that carries little usable curvature.
 
-**Anchored secants** instead measure the *full* displacement from every
+**Anchored secants** instead measure the _full_ displacement from every
 stored past point to the current iterate:
 
 ```
@@ -44,10 +44,10 @@ directions.
 Each anchored pair is weighted by a kernel over the anchored displacement
 magnitude `‖Δx_i‖`:
 
-| kernel      | weight formula                          |
-|-------------|-----------------------------------------|
-| `rational`  | `w_i = 1 / (1 + ‖Δx_i‖ / σ)`            |
-| `gaussian`  | `w_i = exp(−‖Δx_i‖² / σ²)`              |
+| kernel     | weight formula               |
+| ---------- | ---------------------------- |
+| `rational` | `w_i = 1 / (1 + ‖Δx_i‖ / σ)` |
+| `gaussian` | `w_i = exp(−‖Δx_i‖² / σ²)`   |
 
 - **Near samples** (redundant, `‖Δx_i‖ → 0`) receive high weight but add
   little new information.
@@ -82,23 +82,23 @@ With an empty window the endpoint reduces to plain steepest descent
 
 `AnchoredMultiSecantState` is a `NamedTuple` holding sliding windows:
 
-| field         | shape      | description                              |
-|---------------|------------|------------------------------------------|
-| `g_history`   | `(m, n)`   | window of recent gradients               |
-| `x_history`   | `(m, n)`   | window of recent iterates                |
-| `step_count`  | scalar int | number of valid columns currently stored |
+| field        | shape      | description                              |
+| ------------ | ---------- | ---------------------------------------- |
+| `g_history`  | `(m, n)`   | window of recent gradients               |
+| `x_history`  | `(m, n)`   | window of recent iterates                |
+| `step_count` | scalar int | number of valid columns currently stored |
 
 ## API
 
 ### `AnchoredMultiSecantOracle(window=10, reg=1e-8, beta=1.0, kernel="rational", sigma=1.0)`
 
-| parameter | default      | meaning                                             |
-|-----------|--------------|-----------------------------------------------------|
-| `window`  | `10`         | maximum number of stored history pairs `m`          |
-| `reg`     | `1e-8`       | Tikhonov regularization scale (relative to trace)   |
-| `beta`    | `1.0`        | scaling of the residual (steepest-descent) term     |
-| `kernel`  | `"rational"` | anchored-displacement weighting kernel              |
-| `sigma`   | `1.0`        | kernel length scale `σ`                             |
+| parameter | default      | meaning                                           |
+| --------- | ------------ | ------------------------------------------------- |
+| `window`  | `10`         | maximum number of stored history pairs `m`        |
+| `reg`     | `1e-8`       | Tikhonov regularization scale (relative to trace) |
+| `beta`    | `1.0`        | scaling of the residual (steepest-descent) term   |
+| `kernel`  | `"rational"` | anchored-displacement weighting kernel            |
+| `sigma`   | `1.0`        | kernel length scale `σ`                           |
 
 Returns an `Oracle(init, direction, update)`.
 
@@ -158,7 +158,7 @@ especially robust on **oscillatory or non-monotone trajectories**, where
 first-differenced curvature estimates degrade. The kernel weighting adds
 a principled way to discount both redundant near-duplicates and stale
 far-away samples, keeping the estimated curvature representative of the
-*current* tangent space.
+_current_ tangent space.
 
 Compared with `AndersonOracle`, which shares the small-system,
 matrix-free philosophy, AMS-QN differs primarily in how the columns of
@@ -166,6 +166,7 @@ its regression matrices are built (anchored vs. adjacent differences)
 and in its explicit kernel reweighting.
 
 ### Limitations
+
 - Quality depends on window contents; a poorly conditioned or
   redundant window falls back toward steepest descent.
 - Kernel choice and `sigma` require tuning for the problem scale.

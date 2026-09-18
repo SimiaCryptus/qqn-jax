@@ -3,8 +3,8 @@
 ## Overview
 
 This module defines the **shared path-strategy abstraction** used throughout `qqn_jax.paths`. Its job is to decouple the
-*one-dimensional*
-line-search problem from the *multidimensional* geometry of the curve being traversed. Every path module — `linear`,
+_one-dimensional_
+line-search problem from the _multidimensional_ geometry of the curve being traversed. Every path module — `linear`,
 `quadratic`, and
 `spline` — implements the same interface so that line searches (and their augmentations) never need to know which curve
 is in play.
@@ -38,7 +38,7 @@ can consume.
 **stateful** paths.
 
 | Field        | Signature                                     | Purpose                                                           |
-|--------------|-----------------------------------------------|-------------------------------------------------------------------|
+| ------------ | --------------------------------------------- | ----------------------------------------------------------------- |
 | `offset`     | `(t, grad_dir, direction) -> d(t)`            | Displacement from `params` at `t`.                                |
 | `velocity`   | `(t, grad_dir, direction) -> d'(t)`           | Path tangent at `t`, used for slope projection.                   |
 | `init_state` | `(grad_dir, direction, ...) -> path_state`    | Allocate control-point memory (stateful paths). Optional.         |
@@ -89,20 +89,20 @@ Given `value_and_grad_fn`, `params`, `grad`, `direction`, a `region`
    receives.
 
 2. **Define projection.** `project(candidate)` maps a raw probe back into the feasible region via `region.project(params, candidate,
-   region_state)`.
+region_state)`.
 
 3. **Define `eval_at(t)`:**
-    1. Compute the offset `d = path.offset(t, grad_dir, direction)`.
-    2. Form the raw probe `raw = params + 1.0 * d` (via
-       `tree_add_scaled`).
-    3. Project it: `projected = project(raw)`.
-    4. Evaluate the oracle: `val, g = value_and_grad_fn(projected,
-      *args)`.
-    5. Compute the velocity `v = path.velocity(t, grad_dir,
-      direction)`.
-    6. Project the gradient onto the tangent:
-       `slope = ⟨g, v⟩` (via `tree_vdot`).
-    7. Return `(projected, val, g, slope)`.
+   1. Compute the offset `d = path.offset(t, grad_dir, direction)`.
+   2. Form the raw probe `raw = params + 1.0 * d` (via
+      `tree_add_scaled`).
+   3. Project it: `projected = project(raw)`.
+   4. Evaluate the oracle: `val, g = value_and_grad_fn(projected,
+*args)`.
+   5. Compute the velocity `v = path.velocity(t, grad_dir,
+direction)`.
+   6. Project the gradient onto the tangent:
+      `slope = ⟨g, v⟩` (via `tree_vdot`).
+   7. Return `(projected, val, g, slope)`.
 
 ### Region Projection
 
@@ -123,14 +123,14 @@ and `PathStrategy`, the codebase guarantees that:
 
 ### The Velocity/Slope Contract
 
-A subtle but important detail: the slope returned to the line search is the *directional derivative along the curve*,
+A subtle but important detail: the slope returned to the line search is the _directional derivative along the curve_,
 `⟨∇f, d'(t)⟩`, not the plain directional derivative along a fixed direction. This is what lets curved paths (quadratic,
 spline) satisfy Wolfe-style conditions correctly — the line search's notion of "slope" tracks the actual tangent of the
 curve at the probe point.
 
 ### Statefulness and Adaptive Paths
 
-The optional `init_state`/`observe`/`propose` trio enables paths that *learn* from the measurements taken during a line
+The optional `init_state`/`observe`/`propose` trio enables paths that _learn_ from the measurements taken during a line
 search. A stateful path can record each `(t, value, slope)` control point and use the accumulated data to propose better
 candidates (e.g. spline interpolation through observed points). Stateless analytic paths simply ignore this machinery.
 

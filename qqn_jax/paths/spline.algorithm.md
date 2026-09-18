@@ -1,6 +1,6 @@
 # Cubic Hermite Spline Path Search
 
-A stateful line-search *path strategy* for QQN (Quadratic-Quadratic Newton) that builds and refines a **piecewise cubic
+A stateful line-search _path strategy_ for QQN (Quadratic-Quadratic Newton) that builds and refines a **piecewise cubic
 Hermite spline model**
 of the objective along the QQN blend, using every probe as a reusable control point.
 
@@ -8,20 +8,20 @@ of the objective along the QQN blend, using every probe as a reusable control po
 
 ## 1. Overview
 
-The spline path is a **distinct, stateful** `PathStrategy`. It is *not* a wrapper around the quadratic path. Its central
+The spline path is a **distinct, stateful** `PathStrategy`. It is _not_ a wrapper around the quadratic path. Its central
 idea is that the objective can be modeled as a scalar function `f(t)` of the QQN path parameter `t`, and that this model
-can be *accumulated and refined* as measurements come in.
+can be _accumulated and refined_ as measurements come in.
 
 Two curves must be kept carefully distinct:
 
 | Curve                        | Symbol | Role                                                                                       |
-|------------------------------|--------|--------------------------------------------------------------------------------------------|
-| **Parameter-space geometry** | `d(t)` | Where a probe physically lands: `x + d(t)`. This is the QQN blend, *not* the spline.       |
-| **Spline model**             | `f(t)` | The accumulating scalar model of the objective as a function of `t`. This *is* the spline. |
+| ---------------------------- | ------ | ------------------------------------------------------------------------------------------ |
+| **Parameter-space geometry** | `d(t)` | Where a probe physically lands: `x + d(t)`. This is the QQN blend, _not_ the spline.       |
+| **Spline model**             | `f(t)` | The accumulating scalar model of the objective as a function of `t`. This _is_ the spline. |
 
 The model **begins** as a single cubic Hermite segment spanning two endpoints (reproducing the quadratic-order picture)
 and **becomes a genuine piecewise cubic Hermite spline** as measurements accumulate. Each probe contributes both its
-measured fitness `f_i` *and* directional derivative
+measured fitness `f_i` _and_ directional derivative
 `m_i`, retained as a control point `(t_i, f_i, m_i)`.
 
 ---
@@ -40,7 +40,7 @@ d'(t) = (1 - 2t)·grad_dir + 2t·direction
 - `_spline_velocity(t, ...)` returns `d'(t)` — used to project a measured gradient into a scalar directional derivative
   `m = ⟨∇f, d'(t)⟩`.
 
-Every evaluation is taken *along* this blend, so the scalar `m` returned by the shared evaluator is a ready-made spline
+Every evaluation is taken _along_ this blend, so the scalar `m` returned by the shared evaluator is a ready-made spline
 control-point slope.
 
 ---
@@ -129,7 +129,7 @@ Because it accumulates control points, the spline carries explicit state and imp
 `SplineState` fields (fixed-capacity buffers):
 
 | Field        | Shape              | Meaning                          |
-|--------------|--------------------|----------------------------------|
+| ------------ | ------------------ | -------------------------------- |
 | `ts`         | `(capacity,)`      | control-point parameters         |
 | `fs`         | `(capacity,)`      | measured fitnesses (init `+∞`)   |
 | `ms`         | `(capacity,)`      | measured directional derivatives |
@@ -148,7 +148,7 @@ These are wired into `SPLINE_PATH`, a `PathStrategy` with
 
 ## 7. Refinement Loop (`spline_refine`)
 
-This is the algorithm's defining behavior: turning an inner line-search result into a *strictly richer* spline via
+This is the algorithm's defining behavior: turning an inner line-search result into a _strictly richer_ spline via
 accumulate-and-repropose.
 
 ### 7.1 Seeding
@@ -176,7 +176,7 @@ Each round costs exactly **one** evaluation:
 3. **Measure**: call `eval_at(t_eval)` → `(params, value, grad, slope)`.
 4. **Append**: store the new `(t, f, m)` as a control point at index
    `count`, incrementing `count`.
-5. **Track best**: update the running best iterate only on **strict improvement** over both the current best *and* the
+5. **Track best**: update the running best iterate only on **strict improvement** over both the current best _and_ the
    origin fitness (`v < best_v ∧ v < origin_f`).
 
 ### 7.3 Result
@@ -191,16 +191,16 @@ Returns a `LineSearchResult` carrying the best strictly-improving measurement ov
 
 ### Why accumulate?
 
-A single Hermite segment captures curvature to quadratic-plus order. By *retaining* each measured `(t, f, m)`,
+A single Hermite segment captures curvature to quadratic-plus order. By _retaining_ each measured `(t, f, m)`,
 subsequent proposals interpolate between richer anchors — the model literally becomes a piecewise cubic spline that
 tightens around the minimizer with each evaluation. This is unusual: rather than a fixed interpolation, the search is a
-*self-refining*
+_self-refining_
 model.
 
 ### Why is the reflection heuristic safe?
 
 The orientation rule (`_orient_tangents`) is not proven optimal. It is a symmetry correction that can only change
-*which* candidate the model proposes. Because acceptance is gated by strict improvement, an inaccurate reflection wastes
+_which_ candidate the model proposes. Because acceptance is gated by strict improvement, an inaccurate reflection wastes
 at most one evaluation; it can never worsen the returned iterate.
 
 ### JAX-friendliness
@@ -220,7 +220,7 @@ All routines are shape-static and branch-free (`jnp.where`, masking, fixed
 ## 9. Public API
 
 | Symbol                                              | Purpose                                      |
-|-----------------------------------------------------|----------------------------------------------|
+| --------------------------------------------------- | -------------------------------------------- |
 | `SPLINE_PATH`                                       | ready-to-use stateful `PathStrategy`         |
 | `SplineState`                                       | control-point memory container               |
 | `spline_init` / `spline_observe` / `spline_propose` | stateful hooks                               |

@@ -47,7 +47,7 @@ No Hessian is ever explicitly formed; the only linear solve is over an
 ## Parameters
 
 | Parameter | Type    | Default | Description                                                        |
-|-----------|---------|---------|--------------------------------------------------------------------|
+| --------- | ------- | ------- | ------------------------------------------------------------------ |
 | `window`  | `int`   | `5`     | Number of past gradients/iterates retained in the sliding windows. |
 | `reg`     | `float` | `1e-8`  | Tikhonov regularization scaled by the mean Gram trace.             |
 | `beta`    | `float` | `1.0`   | Coupling constant (mixing parameter) of the Anderson scheme.       |
@@ -59,17 +59,17 @@ natural magnitude:
 
 - `β = 1` recovers the pure Type-II Anderson update.
 - `β > 1` lets the deep-residual descent stretch, trading trajectory-AUC
-  advantage for a leading *iteration* count.
+  advantage for a leading _iteration_ count.
 
 ## State
 
 The oracle carries an `AndersonState`, a `NamedTuple` with:
 
-| Field         | Shape    | Description                                        |
-|---------------|----------|----------------------------------------------------|
-| `g_history`   | `(m, n)` | Window of recent gradients (residuals).            |
-| `x_history`   | `(m, n)` | Window of recent iterates.                         |
-| `step_count`  | scalar   | Number of valid columns currently stored.          |
+| Field        | Shape    | Description                               |
+| ------------ | -------- | ----------------------------------------- |
+| `g_history`  | `(m, n)` | Window of recent gradients (residuals).   |
+| `x_history`  | `(m, n)` | Window of recent iterates.                |
+| `step_count` | scalar   | Number of valid columns currently stored. |
 
 ## Algorithm Details
 

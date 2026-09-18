@@ -33,7 +33,7 @@ def BoxRegion(lo=None, hi=None) -> Region
 
 A `Region` instance composed of three functions:
 
-- `init`  — reuses `_identity_init` (the region carries no persistent state).
+- `init` — reuses `_identity_init` (the region carries no persistent state).
 - `project` — clips candidate values to `[lo, hi]`.
 - `update` — reuses `_identity_update` (no state to update).
 

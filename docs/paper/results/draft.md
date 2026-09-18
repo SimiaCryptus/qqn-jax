@@ -4,7 +4,7 @@
 
 We organize the empirical results as a focused tour through the questions
 a practitioner is most likely to ask. We begin by contrasting the
-canonical *reference* optimizers (SGD, Adam, L-BFGS) against the
+canonical _reference_ optimizers (SGD, Adam, L-BFGS) against the
 best-of-breed QQN configurations discovered by our cross-product search
 (Section 2). We then isolate individual QQN axes: the effect of the
 Adam oracle under temperature and against an oracle baseline (Section 3),
@@ -32,17 +32,17 @@ backtracking line search decisively wins both the iteration race and
 wall-clock time to the `2e-2` loss target:
 
 - **Iterations to target.** QQN-L80-BT reaches the target in
-2.64× fewer iterations than standalone Optax L-BFGS.
-- **Per-iteration cost.** QQN is also *cheaper* per iteration
-(16.08 ms/it vs. 20.71 ms/it), because bare Armijo backtracking
-averages ~1.0–1.1 evaluations per iteration whereas the Optax zoom
-line search inside standalone L-BFGS costs ~2.1 evaluations per
-iteration.
+  2.64× fewer iterations than standalone Optax L-BFGS.
+- **Per-iteration cost.** QQN is also _cheaper_ per iteration
+  (16.08 ms/it vs. 20.71 ms/it), because bare Armijo backtracking
+  averages ~1.0–1.1 evaluations per iteration whereas the Optax zoom
+  line search inside standalone L-BFGS costs ~2.1 evaluations per
+  iteration.
 - **Pareto dominance.** The loss-vs-wall-time Pareto frontier is
-populated *entirely* by QQN variants; standalone L-BFGS is dominated,
-and SGD/Adam trail on the fine-tuning tail.
+  populated _entirely_ by QQN variants; standalone L-BFGS is dominated,
+  and SGD/Adam trail on the fine-tuning tail.
 
-The advantage *widens as the target tightens*. First-order baselines
+The advantage _widens as the target tightens_. First-order baselines
 (SGD, Adam) exhaust their budget in the fine-tuning regime, while the
 second-order information carried by the L-BFGS oracle lets QQN keep
 descending. This is the compounding value proposition: the tighter the
@@ -83,17 +83,17 @@ fixed-step baseline. Because the line search traverses the path
 parameter `t` directly, its behavior directly bounds overall quality.
 
 - **Backtracking / Armijo** is the robust default and the overall
-winner on wall-clock time to target: it accepts steps cheaply
-(~1.0–1.1 evals/iteration) and rarely over-restricts the
-quadratic-path step.
+  winner on wall-clock time to target: it accepts steps cheaply
+  (~1.0–1.1 evals/iteration) and rarely over-restricts the
+  quadratic-path step.
 - **Strong Wolfe** keeps the L-BFGS curvature pairs `(s, y)`
-well-conditioned but *over-restricts* the quadratic-path step on
-several benchmarks, spending extra evaluations enforcing the strong
-curvature condition without a commensurate iteration reduction.
+  well-conditioned but _over-restricts_ the quadratic-path step on
+  several benchmarks, spending extra evaluations enforcing the strong
+  curvature condition without a commensurate iteration reduction.
 - **Hager-Zhang** behaves comparably to backtracking as a robust
-approximate-Wolfe scheme.
+  approximate-Wolfe scheme.
 - **Fixed** is included as a debugging baseline; its anomalous
-behavior is discussed in Section 6.
+  behavior is discussed in Section 6.
 
 The takeaway is that the cheapest sufficient-decrease search that still
 admits the full quadratic step is preferable: on the QQN path the
@@ -111,20 +111,20 @@ anisotropic — exactly the setting in which a deep curvature history pays
 off.
 
 - **L-BFGS-oracle superiority.** On both `sine` and `rolling_sin`,
-QQN with the deep L-BFGS oracle reaches the target in substantially
-fewer iterations than the first-order oracles (momentum, Adam) and
-than the matrix-free secant oracle. The gap is larger here than on the
-smoother `tanh`/`gelu` topologies, reflecting the periodic
-landscape's stronger curvature structure.
+  QQN with the deep L-BFGS oracle reaches the target in substantially
+  fewer iterations than the first-order oracles (momentum, Adam) and
+  than the matrix-free secant oracle. The gap is larger here than on the
+  smoother `tanh`/`gelu` topologies, reflecting the periodic
+  landscape's stronger curvature structure.
 - **PSD-region effect.** Enabling the PSD-secant region on these
-activations produces a visible stabilization: by constraining steps to
-the region where the secant curvature estimate remains
-positive-definite, the optimizer avoids the spurious near-degenerate
-curvature the periodic landscape occasionally produces. The effect is
-most pronounced in the fine-tuning tail, where an unconstrained oracle
-can otherwise emit an occasional uphill quasi-Newton direction that the
-quadratic path's gradient tangent must repair at the cost of a shrunk
-step.
+  activations produces a visible stabilization: by constraining steps to
+  the region where the secant curvature estimate remains
+  positive-definite, the optimizer avoids the spurious near-degenerate
+  curvature the periodic landscape occasionally produces. The effect is
+  most pronounced in the fine-tuning tail, where an unconstrained oracle
+  can otherwise emit an occasional uphill quasi-Newton direction that the
+  quadratic path's gradient tangent must repair at the cost of a shrunk
+  step.
 
 Together these two effects illustrate the framework's central claim in
 miniature: the oracle supplies aggressive curvature-aware direction, the
@@ -139,7 +139,7 @@ in keeping with our fairness-first methodology.
 
 ### 6.1 First-Iteration Compilation Cost
 
-Both L-BFGS and QQN exhibit an extra ~2.6 s on their first *timed*
+Both L-BFGS and QQN exhibit an extra ~2.6 s on their first _timed_
 iteration. Although the harness excludes the initial JIT trace/compile
 via a warmup step (blocking on `jax.block_until_ready`), a residual
 compilation cost remains attributable to JAX specializing the
@@ -152,7 +152,7 @@ not affect the evaluation-count or iteration measures.
 
 The Optax L-BFGS implementation exposes iteration counts but not a
 direct per-iteration line-search evaluation count. We therefore
-*estimate* its evaluation total: when the optimizer state exposes a
+_estimate_ its evaluation total: when the optimizer state exposes a
 `num_linesearch_steps` field we read it and fold it into a running
 average, and otherwise fall back to that adaptive running average rather
 than a fixed constant. This adaptive timing-based estimation is a known

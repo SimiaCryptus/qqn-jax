@@ -3,7 +3,7 @@
 ## Overview
 
 `MomentumOracle` is a first-order **accelerated** oracle implementing the
-classic *heavy-ball* momentum method. It augments plain steepest descent by
+classic _heavy-ball_ momentum method. It augments plain steepest descent by
 biasing the search direction toward the trajectory the optimizer has
 actually been travelling. The key design decision — and what distinguishes
 this implementation from naive gradient-averaging momentum — is that the
@@ -32,7 +32,7 @@ steepest-descent move `-∇f` with the accumulated momentum `β · v`.
 v_new = β · v + (1 − β) · Δx        where   Δx = x_new − x
 ```
 
-The velocity is an exponential moving average of the *actual* deltas that
+The velocity is an exponential moving average of the _actual_ deltas that
 the solver has realized. `β ∈ [0, 1)` (default `0.9`) controls how much
 history is retained.
 
@@ -100,8 +100,8 @@ class MomentumState(NamedTuple):
 
 ## Parameters
 
-| Parameter | Default | Description                                            |
-|-----------|---------|--------------------------------------------------------|
+| Parameter | Default | Description                                               |
+| --------- | ------- | --------------------------------------------------------- |
 | `beta`    | `0.9`   | Momentum decay factor in `[0, 1)`. Higher = more inertia. |
 
 ## Discussion

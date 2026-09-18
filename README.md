@@ -68,7 +68,7 @@ print(state.error)  # final gradient L2 norm
 QQN follows a JAXopt-style `init_state` / `update` / `run` interface:
 
 | Method                         | Description                                            |
-|--------------------------------|--------------------------------------------------------|
+| ------------------------------ | ------------------------------------------------------ |
 | `init_state(params, *args)`    | Build the initial `QQNState` at `params`.              |
 | `update(params, state, *args)` | One QQN iteration → `(new_params, new_state)`.         |
 | `run(init_params, *args)`      | Run to convergence (or `maxiter`) → `(params, state)`. |
@@ -136,7 +136,7 @@ With all defaults, QQN is a tightly-coupled gradient + L-BFGS optimizer with an 
 ### Oracles — the `t = 1` endpoint `-H∇f`
 
 | Name                | Endpoint                                           |
-|---------------------|----------------------------------------------------|
+| ------------------- | -------------------------------------------------- |
 | `"lbfgs"` (default) | limited-memory BFGS two-loop recursion             |
 | `"momentum"`        | heavy-ball / exponentially-weighted gradient       |
 | `"secant"`          | Barzilai-Borwein step (matrix-free, `O(n)` memory) |
@@ -181,7 +181,7 @@ QQN(
 ### Regions — constrain / remap the search onto a feasible set
 
 | Region             | Effect                                      |
-|--------------------|---------------------------------------------|
+| ------------------ | ------------------------------------------- |
 | `IdentityRegion`   | default, zero overhead                      |
 | `BoxRegion`        | elementwise bounds `[lo, hi]`               |
 | `OrthantRegion`    | OWL-QN-style L1 sparsity                    |
@@ -201,7 +201,7 @@ region = Sequential(
 solver = QQN(fun, region=region)
 ```
 
-The line search navigates the *projected* path
+The line search navigates the _projected_ path
 `d_R(t) = project_R(x, x + d(t)) - x`, so descent/Wolfe guarantees stay meaningful on the feasible set. `region=None` is
 identical to the unconstrained optimizer.
 
@@ -222,9 +222,9 @@ guarantee.
 
 ## Theory in Brief
 
-**The reframing.** Classical methods commit to *one* direction per iteration (gradient, momentum, or quasi-Newton) and
-line-search along it. QQN refuses the binary choice: it builds a continuous curve connecting the two and turns *"which
-direction?"* into *"where on the curve?"*. The 1-D search over `t`
+**The reframing.** Classical methods commit to _one_ direction per iteration (gradient, momentum, or quasi-Newton) and
+line-search along it. QQN refuses the binary choice: it builds a continuous curve connecting the two and turns _"which
+direction?"_ into _"where on the curve?"_. The 1-D search over `t`
 replaces a discrete direction choice with a globally-anchored interpolation.
 
 **The four axes.** QQN factors an optimizer into four orthogonal, swappable strategies — **gradient**, **oracle**
@@ -233,14 +233,14 @@ replaces a discrete direction choice with a globally-anchored interpolation.
 
 **Guarantees** (given a sufficient-decrease line search):
 
-- *Global convergence* — from the steepest-descent tangent at `t = 0`, **regardless of oracle quality**. A decreasing
+- _Global convergence_ — from the steepest-descent tangent at `t = 0`, **regardless of oracle quality**. A decreasing
   step always exists.
-- *Superlinear convergence* — near the optimum, when the selected `t → 1`
+- _Superlinear convergence_ — near the optimum, when the selected `t → 1`
   and the L-BFGS direction dominates.
-- *Descent* — every accepted step decreases `f`, enforced by the search.
+- _Descent_ — every accepted step decreases `f`, enforced by the search.
 
 **`C⁰` is enough.** Monotone progress needs only continuity along the path, since the sufficient-decrease test compares
-function *values*. Smoothness sharpens rate proofs but is not required for descent — making QQN suited to
+function _values_. Smoothness sharpens rate proofs but is not required for descent — making QQN suited to
 piecewise-smooth objectives (ReLU, max-pool, hinge/L1).
 
 **Classical methods are special cases.** Gradient descent (`t → 0`), L-BFGS (`t = 1`, default oracle), Newton
@@ -256,7 +256,7 @@ QQN is **not** a drop-in replacement for Adam everywhere. It earns its keep on *
 landscapes where a robust line search is affordable.
 
 | Situation                                                    | Prefer           |
-|--------------------------------------------------------------|------------------|
+| ------------------------------------------------------------ | ---------------- |
 | Large-scale, noisy, stochastic minibatch training            | **Adam**         |
 | Tight memory budget, very high dimension                     | **Adam / SGD**   |
 | Smooth, full-batch, ill-conditioned objective                | **QQN**          |
@@ -265,7 +265,7 @@ landscapes where a robust line search is affordable.
 | Bound / orthant / trust constraints alongside curvature      | **QQN + region** |
 
 On a 4-layer MLP (335k params) trained full-batch on Fashion-MNIST, QQN with a deep L-BFGS oracle reaches the `2e-2`
-loss target in **2.64× fewer iterations** than standalone L-BFGS *and* cheaper per iteration (Armijo needs
+loss target in **2.64× fewer iterations** than standalone L-BFGS _and_ cheaper per iteration (Armijo needs
 ~1.0–1.1 evals/it vs ~2.1 for the Optax zoom search inside L-BFGS). The speedup widens as the target tightens.
 
 ---

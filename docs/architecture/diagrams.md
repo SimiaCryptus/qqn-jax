@@ -210,7 +210,7 @@ classDiagram
 
 ## 6. The Region Interface & Projected Path
 
-Regions are pure projections applied *inside* the line search. The search
+Regions are pure projections applied _inside_ the line search. The search
 navigates the **projected path** `d_R(t)`, keeping descent guarantees on the
 feasible set.
 
@@ -248,7 +248,7 @@ flowchart LR
 ## 7. Line Search Strategies & the Spline Wrapper (Decorator Pattern)
 
 The spline refinement is **not** a competing search but a Decorator that
-*wraps* any inner search, reusing every probe as a control point.
+_wraps_ any inner search, reusing every probe as a control point.
 
 ```mermaid
 flowchart TD
@@ -370,8 +370,8 @@ quadrantChart
     "QQN": [0.8, 0.85]
 ```
 
-QQN lands in the "Ideal" quadrant because the path *begins* at the robust
-gradient (`d'(0) = -∇f`) and *ends* at the fast oracle (`d(1) = -H∇f`); the line
+QQN lands in the "Ideal" quadrant because the path _begins_ at the robust
+gradient (`d'(0) = -∇f`) and _ends_ at the fast oracle (`d(1) = -H∇f`); the line
 search picks the best point in between, inheriting global convergence from the
 tangent and superlinear speed from the endpoint.
 
@@ -437,17 +437,17 @@ sequenceDiagram
 
 ## Diagram Index
 
-| # | Diagram                        | Teaches                                  |
-|---|--------------------------------|------------------------------------------|
-| 1 | Four axes                      | Separation of concerns / ports & adapters |
-| 2 | Quadratic path                 | The core reframing (direction → curve)   |
-| 3 | Solver loop                    | Control flow / `lax.while_loop`          |
-| 4 | State threading                | Immutable single source of truth         |
-| 5 | Oracle interface               | Strategy + Composite patterns            |
-| 6 | Region / projected path        | Projection inside the search             |
-| 7 | Spline wrapper                 | Decorator pattern                        |
-| 8 | Spline internals               | Hermite interpolation + reflection       |
-| 9 | Equivalences                   | Configuration space → classical methods  |
-|10 | Trade-off quadrant             | Why QQN blends rather than chooses       |
-|11 | Transform composition          | Why pure functional JAX                  |
-|12 | Sequence of one step           | End-to-end component interaction         |
+| #   | Diagram                 | Teaches                                   |
+| --- | ----------------------- | ----------------------------------------- |
+| 1   | Four axes               | Separation of concerns / ports & adapters |
+| 2   | Quadratic path          | The core reframing (direction → curve)    |
+| 3   | Solver loop             | Control flow / `lax.while_loop`           |
+| 4   | State threading         | Immutable single source of truth          |
+| 5   | Oracle interface        | Strategy + Composite patterns             |
+| 6   | Region / projected path | Projection inside the search              |
+| 7   | Spline wrapper          | Decorator pattern                         |
+| 8   | Spline internals        | Hermite interpolation + reflection        |
+| 9   | Equivalences            | Configuration space → classical methods   |
+| 10  | Trade-off quadrant      | Why QQN blends rather than chooses        |
+| 11  | Transform composition   | Why pure functional JAX                   |
+| 12  | Sequence of one step    | End-to-end component interaction          |

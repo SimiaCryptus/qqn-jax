@@ -3,7 +3,7 @@
 ## Overview
 
 `NoDecreaseRegion` is a **step-projection region** for iterative optimization.
-It constrains each proposed optimization step so that it never *increases* a
+It constrains each proposed optimization step so that it never _increases_ a
 secondary (protected) objective `g`, while leaving the primary optimization
 free to move in every direction that does not climb `g`.
 
@@ -35,9 +35,9 @@ change in `g` along `step` is
   component by orthogonally projecting `step` onto the half-space
   `{ s : ⟨∇g, s⟩ ≤ 0 }`:
 
-    s_proj = step - relu(c) / (‖∇g‖² + eps) · ∇g
+  s_proj = step - relu(c) / (‖∇g‖² + eps) · ∇g
 
-Here `relu(c) = max(c, 0)` guarantees that only the *positive*,
+Here `relu(c) = max(c, 0)` guarantees that only the _positive_,
 g-increasing component is removed. Descent on `g` passes through untouched.
 
 The region finally returns
@@ -109,7 +109,7 @@ with the `qqn_jax.regions.strategy` framework.
 This projection is closely related to **gradient surgery** techniques (e.g.
 PCGrad) used in multi-task and continual learning, where conflicting
 gradient components are projected away. Here the same idea is applied at the
-level of the *step* against a single protected objective's gradient.
+level of the _step_ against a single protected objective's gradient.
 
 ### Limitations and extensions
 

@@ -17,7 +17,7 @@ concrete arrays. Consequences:
   `if`/branching (see `_metropolis_accept`, `_record_probe` above, which are
   written this way specifically to remain JIT/vmap-safe).
 - A `pdb` breakpoint set inside a jitted function will only ever show you
-  the *tracing* pass — usually once, with abstract shapes/dtypes instead of
+  the _tracing_ pass — usually once, with abstract shapes/dtypes instead of
   real numbers — not each actual invocation.
 - Stepping with `n`/`s` in `pdb` inside jitted code often does nothing
   useful because the underlying execution is compiled XLA, not the Python
@@ -89,7 +89,7 @@ def f(x):
 ```
 
 When execution hits this point, you get an interactive `pdb`-like prompt
-(`jax.debug.breakpoint` REPL) where you can inspect the *concrete* runtime
+(`jax.debug.breakpoint` REPL) where you can inspect the _concrete_ runtime
 values of local variables, even though the function is compiled. Type `c`
 to continue, or use the debugger commands it documents on entry.
 
@@ -226,7 +226,7 @@ isolate a per-example bug.
    plain `breakpoint()`/`pdb`.
 2. If it only reproduces under `jit`, wrap the call in
    `jax.disable_jit()` and try again.
-3. If it only reproduces *with* JIT enabled, switch to
+3. If it only reproduces _with_ JIT enabled, switch to
    `jax.debug.breakpoint()` / `jax.debug.print` inserted at the suspect
    location, and/or enable `JAX_DEBUG_NANS`.
 4. Use `jax.make_jaxpr` to confirm the compiled program structure matches

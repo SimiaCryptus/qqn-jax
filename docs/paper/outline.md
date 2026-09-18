@@ -10,7 +10,8 @@ conclusions.
 ---
 
 ### Part I — Brief
-*A minimal, self-contained demonstration of the core idea.*
+
+_A minimal, self-contained demonstration of the core idea._
 
 Goal: convince the reader that a single, simple change to L-BFGS — a
 permissive line search along a quadratic path connecting the gradient and
@@ -34,7 +35,8 @@ and shows the headline win, deferring all generalization to later parts.
 ---
 
 ### Part II — Theory
-*The full framework: the four-axis factoring and its components.*
+
+_The full framework: the four-axis factoring and its components._
 
 Goal: establish the conceptual basis. Reframe optimization as four
 orthogonal, independently swappable axes — **gradient**, **oracle**,
@@ -62,10 +64,11 @@ regions) and the solver loop.
 ---
 
 ### Part III — Benchmarking Methodology
-*How we measure fairly and reproducibly.*
+
+_How we measure fairly and reproducibly._
 
 Goal: describe the experimental harness in enough detail that the results
-are trustworthy and reproducible. Emphasize *fairness invariants* so that
+are trustworthy and reproducible. Emphasize _fairness invariants_ so that
 measured differences are attributable to the optimizers, not the harness.
 
 - Experimental design: objective/models (flat MLP), datasets
@@ -88,7 +91,8 @@ measured differences are attributable to the optimizers, not the harness.
 ---
 
 ### Part IV — Results Discussion
-*What the experiments show.*
+
+_What the experiments show._
 
 Goal: present and interpret the empirical findings across problems and
 activation functions.
@@ -106,7 +110,8 @@ activation functions.
 ---
 
 ### Part V — Conclusions
-*What it means.*
+
+_What it means._
 
 Goal: state the architectural takeaway and future directions.
 

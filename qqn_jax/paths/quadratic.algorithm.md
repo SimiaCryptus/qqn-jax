@@ -26,14 +26,14 @@ d(t) = t(1 - t) · (-∇f)  +  t² · (-H∇f),      t ∈ [0, 1]
 Expanding the scalar coefficients:
 
 - `a(t) = t(1 - t)` weights the gradient tangent,
-- `b(t) = t²`       weights the quasi-Newton endpoint.
+- `b(t) = t²` weights the quasi-Newton endpoint.
 
 ### Boundary Behaviour
 
-| `t`   | `a(t)` | `b(t)` | `d(t)`             | Interpretation                        |
-|-------|--------|--------|--------------------|---------------------------------------|
-| `0`   | `0`    | `0`    | `0`                | Origin (current iterate).             |
-| `1`   | `0`    | `1`    | `-H∇f`             | Exact quasi-Newton (oracle) endpoint. |
+| `t` | `a(t)` | `b(t)` | `d(t)` | Interpretation                        |
+| --- | ------ | ------ | ------ | ------------------------------------- |
+| `0` | `0`    | `0`    | `0`    | Origin (current iterate).             |
+| `1` | `0`    | `1`    | `-H∇f` | Exact quasi-Newton (oracle) endpoint. |
 
 Near the origin (`t → 0`), the path is tangent to the steepest-descent
 direction because `d'(0) = -∇f` (see below). This guarantees an initial

@@ -3,7 +3,7 @@
 ## Overview
 
 The `linear` module implements the **linear (chord) path** augmentation for
-QQN line searches. It is deliberately the *control* / *baseline* strategy:
+QQN line searches. It is deliberately the _control_ / _baseline_ strategy:
 where the quadratic and spline paths exploit curvature and gradient
 information, the linear path discards all of it and simply samples the
 objective along the straight chord connecting the origin to the oracle
@@ -60,12 +60,12 @@ best.
 
 ### Arguments
 
-| Name          | Description                                                                 |
-| ------------- | --------------------------------------------------------------------------- |
-| `inner`       | The baseline `LineSearchResult` to refine.                                  |
+| Name          | Description                                                                           |
+| ------------- | ------------------------------------------------------------------------------------- |
+| `inner`       | The baseline `LineSearchResult` to refine.                                            |
 | `eval_at`     | Shared scalar evaluator `t -> (params, value, grad, slope)` built from `LINEAR_PATH`. |
-| `dtype`       | dtype for the sampling grid.                                                |
-| `num_samples` | Number of interior samples of `t ∈ (0, 1]` to probe (default `8`).          |
+| `dtype`       | dtype for the sampling grid.                                                          |
+| `num_samples` | Number of interior samples of `t ∈ (0, 1]` to probe (default `8`).                    |
 
 ### Algorithm
 

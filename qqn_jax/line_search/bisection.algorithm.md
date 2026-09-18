@@ -19,29 +19,29 @@ only sees a scalar function of the step length `t`.
 Along the path we define:
 
 - `φ(t)  = f(params + path(t))` — the objective value at step `t`
-- `φ'(t) = <∇f, dpath/dt>`      — the directional slope at step `t`
+- `φ'(t) = <∇f, dpath/dt>` — the directional slope at step `t`
 
 `eval_at(t)` returns the tuple `(params, value, grad, slope)` describing
 the point reached at step `t`.
 
 ## Inputs
 
-| Argument        | Meaning                                                        |
-|-----------------|----------------------------------------------------------------|
-| `eval_at`       | Callable mapping `t -> (params, value, grad, slope)`.          |
-| `params`        | Current parameters (start of the path, `t = 0`).               |
-| `value`         | Objective value at `t = 0`, i.e. `φ(0)`.                        |
-| `grad`          | Gradient at `t = 0`.                                           |
-| `slope0`        | Directional slope `φ'(0)` (should be negative for descent).    |
-| `init_step`     | Initial trial step `hi0` used to start bracketing.             |
-| `c1`            | Armijo sufficient-decrease constant.                           |
-| `max_iter`      | Maximum iterations for *each* phase (bracket / bisect).        |
-| `temperature`   | Temperature for optional stochastic (Metropolis) acceptance.   |
-| `cooling`       | Cooling factor (reserved; not used in the core loop here).     |
-| `seed`          | PRNG seed for the Metropolis acceptance draw.                  |
-| `max_probes`    | Capacity of the probe-recording buffers.                       |
-| `record_probes` | Whether to record every probe (else only a 1-slot buffer).     |
-| `max_step`      | Upper bound on the step size; bracketing never exceeds this.   |
+| Argument        | Meaning                                                      |
+| --------------- | ------------------------------------------------------------ |
+| `eval_at`       | Callable mapping `t -> (params, value, grad, slope)`.        |
+| `params`        | Current parameters (start of the path, `t = 0`).             |
+| `value`         | Objective value at `t = 0`, i.e. `φ(0)`.                     |
+| `grad`          | Gradient at `t = 0`.                                         |
+| `slope0`        | Directional slope `φ'(0)` (should be negative for descent).  |
+| `init_step`     | Initial trial step `hi0` used to start bracketing.           |
+| `c1`            | Armijo sufficient-decrease constant.                         |
+| `max_iter`      | Maximum iterations for _each_ phase (bracket / bisect).      |
+| `temperature`   | Temperature for optional stochastic (Metropolis) acceptance. |
+| `cooling`       | Cooling factor (reserved; not used in the core loop here).   |
+| `seed`          | PRNG seed for the Metropolis acceptance draw.                |
+| `max_probes`    | Capacity of the probe-recording buffers.                     |
+| `record_probes` | Whether to record every probe (else only a 1-slot buffer).   |
+| `max_step`      | Upper bound on the step size; bracketing never exceeds this. |
 
 ## Algorithm
 
@@ -119,19 +119,19 @@ The combined `done` flag is the logical OR of these three conditions.
 
 Returns a `LineSearchResult` containing:
 
-- `step_size`      — best step `best_alpha`.
-- `new_value`      — objective at the best step.
-- `new_grad`       — gradient at the best step.
-- `new_params`     — parameters at the best step.
-- `done`           — acceptance flag (see above).
-- `probe_*`        — recorded probe params/grads/values/alphas/validity.
-- `num_evals`      — total number of `eval_at` calls performed.
+- `step_size` — best step `best_alpha`.
+- `new_value` — objective at the best step.
+- `new_grad` — gradient at the best step.
+- `new_params` — parameters at the best step.
+- `done` — acceptance flag (see above).
+- `probe_*` — recorded probe params/grads/values/alphas/validity.
+- `num_evals` — total number of `eval_at` calls performed.
 
 ## Discussion
 
 ### Why bisect on the slope?
 
-Backtracking Armijo searches are cheap but only guarantee *decrease*, not
+Backtracking Armijo searches are cheap but only guarantee _decrease_, not
 optimality along the ray. By bisecting on the sign of `φ'(t)`, this
 method converges to a stationary point of the 1-D problem, which can
 yield substantially better step sizes when the path is well-conditioned

@@ -2,7 +2,7 @@
 
 ## Overview
 
-The `Sequential` combinator composes a collection of *regions* into a
+The `Sequential` combinator composes a collection of _regions_ into a
 single region by applying their projection operators one after another.
 A region encapsulates the notion of a feasible set together with a
 projection onto that set and an internal, updatable state. Composing

@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document describes the *projective region* abstraction used by the
+This document describes the _projective region_ abstraction used by the
 QQN (Quadratic Quasi-Newton) optimizer, as implemented in `strategy.py`
 and the `qqn_jax.regions` package. It explains the underlying algorithm,
 the design rationale, and how regions integrate with QQN's line search.
@@ -10,7 +10,7 @@ the design rationale, and how regions integrate with QQN's line search.
 ## Motivation
 
 QQN searches a single continuous **quadratic path** `d(t)` in parameter
-space rather than a straight line. A *projective region* constrains or
+space rather than a straight line. A _projective region_ constrains or
 reshapes a proposed update so that the applied step always lands in a
 feasible or preferred set. Examples of such sets include:
 
@@ -53,10 +53,10 @@ during the line search is already feasible.
 All regions are implemented as **pure, functional JAX** so that they
 compose with the standard transformations:
 
-- `jit`   — for compilation.
-- `vmap`  — for batched / vectorized application.
-- `pmap`  — for multi-device parallelism.
-- `grad`  — for differentiating through the projection.
+- `jit` — for compilation.
+- `vmap` — for batched / vectorized application.
+- `pmap` — for multi-device parallelism.
+- `grad` — for differentiating through the projection.
 
 Purity (no in-place mutation, no hidden state) is essential to preserve
 these properties. State that a region needs to carry (e.g. a trust-region

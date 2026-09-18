@@ -22,8 +22,8 @@ reference in [`algorithm.md`](theory/algorithm.md) and the project overview in
 
 ## 1. A Research Project, and a Framework Built to Learn (~2016)
 
-QQN did not begin as an algorithm — it began as a *question about how
-optimizers actually work*. Around 2016 I was deep into neural-network image
+QQN did not begin as an algorithm — it began as a _question about how
+optimizers actually work_. Around 2016 I was deep into neural-network image
 research, and rather than treat optimization as a black box, I wanted to learn
 it the way I learn most things: by building it myself and experimenting.
 
@@ -31,8 +31,8 @@ So I wrote a complete deep-learning framework in Java — **MindsEye**. It was a
 open-source hobby project that grew over roughly five years, and it became the
 laboratory in which every idea here was first tried. Building the framework
 from the differentiable layers up meant I controlled the entire stack: the
-forward/backward passes, the training loop, and — crucially — the *orientation
-and line-search machinery* that decides where each step goes.
+forward/backward passes, the training loop, and — crucially — the _orientation
+and line-search machinery_ that decides where each step goes.
 
 This "learn by implementing" stance is the through-line of QQN's whole history.
 Every subsequent implementation — Rust, TensorFlow.js, and now JAX/Optax — is
@@ -42,32 +42,32 @@ another pass at understanding the same core idea in a new setting.
 
 While implementing quasi-Newton methods in MindsEye, I worked through **L-BFGS**
 (Limited-memory Broyden–Fletcher–Goldfarb–Shanno). L-BFGS does something
-appealing: instead of merely predicting a *direction* (like steepest descent),
-it predicts a full *optimum point* — both a direction and a distance — by
+appealing: instead of merely predicting a _direction_ (like steepest descent),
+it predicts a full _optimum point_ — both a direction and a distance — by
 accumulating curvature information from the history of gradient differences.
 
 But one part bothered me: the **backtracking line search**. L-BFGS proposes a
 confident step to a predicted minimum, and then, when that step misbehaves (as
 it often does in regions of high nonlinearity), the standard remedy is to
-simply *shrink* the step — backtrack along the same straight ray under the
+simply _shrink_ the step — backtrack along the same straight ray under the
 Armijo/Wolfe conditions until a tolerable point is found.
 
 That felt unsatisfying. A few observations crystallized the discomfort:
 
-* **2nd-order estimates are fragile.** Curvature estimates assume a smooth,
+- **2nd-order estimates are fragile.** Curvature estimates assume a smooth,
   deterministic function. Re-sampling data invalidates the gradient-ray
   history, and numeric resolution issues can corrupt the approximation.
-* **Bad steps are common.** In nonlinear regions the predicted step can
-  *increase* the loss, which is exactly why the line search exists as a
+- **Bad steps are common.** In nonlinear regions the predicted step can
+  _increase_ the loss, which is exactly why the line search exists as a
   safety net.
-* **Small steps waste the prediction.** Once you backtrack to a very small
+- **Small steps waste the prediction.** Once you backtrack to a very small
   step size, you've spent real compute building a second-order model, only to
-  end up moving in a direction you *know* is suboptimal — it sits at an angle
+  end up moving in a direction you _know_ is suboptimal — it sits at an angle
   to the true steepest-descent vector you already had in hand.
 
 The straight-line backtrack throws away a structural fact: at small step sizes
-we *know* the best local direction (the negative gradient), and at the full
-step we have a *curvature-aware* prediction (the L-BFGS point). Why search a
+we _know_ the best local direction (the negative gradient), and at the full
+step we have a _curvature-aware_ prediction (the L-BFGS point). Why search a
 straight line between an arbitrary origin and the L-BFGS point, when those two
 endpoints encode genuinely different information?
 
@@ -87,7 +87,7 @@ These three constraints yield the canonical QQN path:
 d(t) = t(1 - t)(-∇f) + t²(-H∇f),   t ∈ [0, 1]
 ```
 
-The behavior is exactly what the puzzle demanded: for small `t` the path *is*
+The behavior is exactly what the puzzle demanded: for small `t` the path _is_
 gradient descent (so a good small step always exists), and at `t = 1` it is
 exactly the quasi-Newton optimum. The line search no longer backtracks along a
 suboptimal ray — it **traverses a curve** that smoothly blends the reliable
@@ -109,14 +109,14 @@ plain L-BFGS cursor.
 
 QQN was not invented in the abstract — it was forged against a concrete, hard
 optimization problem: **deep texture synthesis** in the style of DeepDream and
-neural style transfer, *with added symmetry operators*.
+neural style transfer, _with added symmetry operators_.
 
 The MindsEye image work optimized a canvas so that a pretrained vision network
 "saw" a desired texture — but with extra **opticals** placed in front of the
 network that enforced strict geometric symmetry: kaleidoscopic rotations,
 color-permutation groups, tilings of the plane, spherical (polyhedral)
 symmetry, and even hyperbolic (Poincaré-disk) tilings. Conceptually, the
-optimizer was painting a canvas *as seen through a kaleidoscope*, and only
+optimizer was painting a canvas _as seen through a kaleidoscope_, and only
 certain symmetry configurations would even converge.
 
 These problems are highly nonlinear, multi-scale, and unforgiving — exactly the
@@ -131,24 +131,24 @@ next.
 Having validated QQN as a practical tool, I later **formalized** it. This
 produced:
 
-* An **academic paper** —
-  *"Quadratic-Quasi-Newton Optimization: Combining Gradient and Quasi-Newton
-  Directions Through Quadratic Interpolation"* — giving the full mathematical
+- An **academic paper** —
+  _"Quadratic-Quasi-Newton Optimization: Combining Gradient and Quasi-Newton
+  Directions Through Quadratic Interpolation"_ — giving the full mathematical
   derivation, the descent/convergence analysis, and a comprehensive empirical
   study.
-* A **Rust reference implementation**, the
+- A **Rust reference implementation**, the
   [`qqn-optimizer`](https://github.com/SimiaCryptus/qqn-optimizer) crate, built
   around a rigorous benchmarking framework.
 
-The Rust project framed QQN's core innovation cleanly: rather than *choosing*
+The Rust project framed QQN's core innovation cleanly: rather than _choosing_
 between gradient and quasi-Newton directions or solving an expensive
 subproblem, QQN constructs the smooth path `d(t) = t(1-t)(-∇f) + t²·d_LBFGS`
 and performs univariate optimization along it. The accompanying benchmark suite
 (62 problems across convex, non-convex, multimodal, and ML categories; many
 optimizer variants; statistically rigorous comparisons) put numbers behind the
 intuition — including the headline observations that QQN variants won a majority
-of problems and that QQN's **guaranteed descent** holds *regardless of L-BFGS
-direction quality*, precisely because the path begins tangent to `-∇f`.
+of problems and that QQN's **guaranteed descent** holds _regardless of L-BFGS
+direction quality_, precisely because the path begins tangent to `-∇f`.
 
 This phase emphasized the **line search as a first-class algorithmic
 component**: Backtracking, Strong Wolfe, Golden Section, Bisection, and
@@ -171,7 +171,7 @@ section search over the loss.
 
 The entropy objective is deliberately **degenerate**: a vast, high-dimensional
 set of point configurations all achieve the same `H ≈ ln N` optimum. Because
-the optimum is so flat, *which* configuration an optimizer lands on is
+the optimum is so flat, _which_ configuration an optimizer lands on is
 determined by the **path it takes through configuration space** — an effect the
 lab calls "optimizer fingerprinting." Adam, QQN, and L-BFGS each produce
 visibly different extremal arrangements.
@@ -201,14 +201,14 @@ What's new in this incarnation is **explicit modularity**. The lessons of the
 earlier implementations are factored into four orthogonal, independently
 swappable axes (see [`algorithm.md`](theory/algorithm.md)):
 
-* **Gradient** — the steepest-descent signal anchoring global convergence.
-* **Oracle** — the `t = 1` endpoint, swappable beyond L-BFGS (Momentum,
+- **Gradient** — the steepest-descent signal anchoring global convergence.
+- **Oracle** — the `t = 1` endpoint, swappable beyond L-BFGS (Momentum,
   Shampoo, and combinators like `Fallback`/`Blend`).
-* **Search** — the line search that walks the path (Armijo/backtracking,
+- **Search** — the line search that walks the path (Armijo/backtracking,
   Strong Wolfe, Hager–Zhang, fixed), optionally augmented by the
   information-reusing cubic-Hermite **spline** refinement.
-* **Region** — optional projective constraints (box, orthant, trust-region,
-  and combinators) that let the search navigate a *feasible* path.
+- **Region** — optional projective constraints (box, orthant, trust-region,
+  and combinators) that let the search navigate a _feasible_ path.
 
 Because it is built on JAX's functional model, the whole solver composes with
 `jit`, `vmap`, `pmap`, and `grad` — the same algorithm I first hand-wrote in
@@ -218,7 +218,7 @@ points.
 ## Lineage at a Glance
 
 | Era           | Setting                          | Implementation                                                                                                         | What it added                                                              |
-|---------------|----------------------------------|------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|
+| ------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | ~2016         | Java DL framework (MindsEye)     | `QQN.java` orientation strategy                                                                                        | The original quadratic-path idea, born from the L-BFGS backtracking puzzle |
 | (image work)  | Symmetric deep texture synthesis | MindsEye opticals + multiresolution solvers                                                                            | The hard focal problem that validated QQN's stability                      |
 | Formalization | Paper + Rust                     | [`qqn-optimizer`](https://github.com/SimiaCryptus/qqn-optimizer)                                                       | Rigorous derivation, convergence analysis, benchmark suite                 |
@@ -227,12 +227,12 @@ points.
 
 ## See Also
 
-* [`algorithm.md`](theory/algorithm.md) — the complete technical reference for the
+- [`algorithm.md`](theory/algorithm.md) — the complete technical reference for the
   QQN path, line search, oracles, and regions.
-* [`../README.md`](../README.md) — installation, quick start, and configuration.
-* [Optimization research blog post](https://blog.simiacrypt.us/posts/optimization_research/)
+- [`../README.md`](../README.md) — installation, quick start, and configuration.
+- [Optimization research blog post](https://blog.simiacrypt.us/posts/optimization_research/)
   — the original introduction of QQN (and Recursive Subspace Optimization).
-* [Symmetric textures blog post](https://blog.simiacrypt.us/posts/symmetric_textures/)
+- [Symmetric textures blog post](https://blog.simiacrypt.us/posts/symmetric_textures/)
   — the focal image-synthesis problem QQN was forged against.
-* [Geometric Entropy lab](https://math.cognotik.com/companion/geometric-entropy/index.html)
+- [Geometric Entropy lab](https://math.cognotik.com/companion/geometric-entropy/index.html)
   — the interactive demonstration of the basin-of-attraction property.

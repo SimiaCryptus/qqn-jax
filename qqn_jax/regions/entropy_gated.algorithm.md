@@ -7,8 +7,8 @@ the proposed displacement `step = candidate − x` onto a polyhedral cone.
 
 ## Sign convention
 
-The paper writes constraints on the *descent direction* `d`
-(`Δm_i ≈ −η⟨v_i, d⟩ ≤ ...`). A region sees the *displacement*
+The paper writes constraints on the _descent direction_ `d`
+(`Δm_i ≈ −η⟨v_i, d⟩ ≤ ...`). A region sees the _displacement_
 `step = −η d`, so `Δm_i ≈ ⟨v_i, step⟩` and "do not decrease the margin by
 more than ε" becomes
 
@@ -45,7 +45,7 @@ certainty-dependent slack.
 8. `s* = step − Aᵀλ = step + Σ_c λ_c v̄_c`.
 9. Dead-zone guard (`dead_zone_ratio = δ > 0`): if `‖s*‖ < δ‖step‖`,
    re-solve with `ε̄_c + relax·‖v̄_c‖‖step‖` and take that instead
-   (`guard = 1`). If the *relaxed* solve is still inside the dead zone and
+   (`guard = 1`). If the _relaxed_ solve is still inside the dead zone and
    `dead_zone_floor` is set, emit `δ·step` — a shortened, unprojected step —
    so the line search is never handed a ~zero direction (`guard = 2`).
    Constraint satisfaction is traded for progress only where the region
@@ -66,7 +66,7 @@ inside a `lax.cond`, so non-refresh steps do not pay for it.
 
 One host callback per projection with `‖s*‖/‖step‖`, `cos(s*, step)`,
 `#{λ_c > 0}`, `#valid`, `|M|`, `λ_max`, the guard code, the max primal
-residual, and the mean `‖v̄_c‖` / `ε̄_c`. The two means are over *valid*
+residual, and the mean `‖v̄_c‖` / `ε̄_c`. The two means are over _valid_
 regions only — averaging over all `k` slots would under-report by
 `#valid / k` for `class`, `pair`, `random` and `gradient`. Invariants worth
 asserting in tests: `cos ≥ ‖s*‖/‖step‖ > 0` (Euclidean projection onto a

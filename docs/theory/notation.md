@@ -6,7 +6,7 @@ symbol is overloaded, both meanings are listed with their governing context.
 ## Core Path
 
 | Symbol   | Meaning                                              | Context       |
-|----------|------------------------------------------------------|---------------|
+| -------- | ---------------------------------------------------- | ------------- |
 | `x`      | current iterate (parameters)                         | everywhere    |
 | `f(x)`   | objective value                                      | everywhere    |
 | `∇f(x)`  | gradient                                             | everywhere    |
@@ -21,7 +21,7 @@ symbol is overloaded, both meanings are listed with their governing context.
 ## L-BFGS Two-Loop
 
 | Symbol                  | Meaning                                                    |
-|-------------------------|------------------------------------------------------------|
+| ----------------------- | ---------------------------------------------------------- |
 | `s = Δx = x_new − x`    | iterate difference (secant)                                |
 | `y = Δ∇f = ∇f_new − ∇f` | gradient difference                                        |
 | `ρᵢ = 1 / ⟨yᵢ, sᵢ⟩`     | curvature-pair scalar (**not** the TR ratio)               |
@@ -32,16 +32,16 @@ symbol is overloaded, both meanings are listed with their governing context.
 ## Trust Region
 
 | Symbol                    | Meaning                                          |
-|---------------------------|--------------------------------------------------|
+| ------------------------- | ------------------------------------------------ |
 | `Δ`                       | trust radius                                     |
-| `ared = f(x) − f(x_new)`  | actual reduction (a *decrease*, > 0 on progress) |
+| `ared = f(x) − f(x_new)`  | actual reduction (a _decrease_, > 0 on progress) |
 | `pred(t) = -⟨∇f, d(t)⟩`   | predicted reduction (along-path model)           |
 | `ρ = ared / (pred + eps)` | acceptance ratio (**not** the L-BFGS `ρᵢ`)       |
 
 ## Spline Search
 
 | Symbol                        | Meaning                                       |
-|-------------------------------|-----------------------------------------------|
+| ----------------------------- | --------------------------------------------- |
 | `(t_i, f_i, m_i)`             | control point: position, fitness, slope       |
 | `m_i = ⟨∇f(d(t_i)), d'(t_i)⟩` | directional derivative (**not** history size) |
 | `h = t_1 − t_0`               | segment width                                 |
@@ -50,11 +50,11 @@ symbol is overloaded, both meanings are listed with their governing context.
 
 ## Overloaded Symbols — Quick Disambiguation
 
-- **`ρ`**: L-BFGS curvature scalar `1/⟨y,s⟩` *vs.* trust-region ratio
+- **`ρ`**: L-BFGS curvature scalar `1/⟨y,s⟩` _vs._ trust-region ratio
   `ared/pred`. Disambiguate by document.
-- **`m`**: L-BFGS history size *vs.* spline slope `m_i`. The slope always
+- **`m`**: L-BFGS history size _vs._ spline slope `m_i`. The slope always
   carries a subscript.
-- **`Δ`**: trust radius *vs.* spline secant slope. The secant always appears
+- **`Δ`**: trust radius _vs._ spline secant slope. The secant always appears
   as `Δ = (f_1 − f_0)/h`.
 
 ## See Also

@@ -296,7 +296,7 @@
       "maxiter": 1000000,
       "run": {
         "name": "QQN-L50-Fix-S4-NoRem",
-        "final_loss": 3.728109113389589e+27,
+        "final_loss": 3.728109113389589e27,
         "best_loss": 24.659629821777344,
         "iters": 13,
         "train_acc": 0.10573333501815796,
@@ -340,7 +340,7 @@
       "maxiter": 1000000,
       "run": {
         "name": "QQN-L50-Fix-S4-NoRem",
-        "final_loss": 6.247024436478478e+30,
+        "final_loss": 6.247024436478478e30,
         "best_loss": 31.893104553222656,
         "iters": 938,
         "train_acc": 0.1112000048160553,
@@ -384,7 +384,7 @@
       "maxiter": 1000000,
       "run": {
         "name": "QQN-L50-Fix-S4-NoRem",
-        "final_loss": 1.196249158869842e+33,
+        "final_loss": 1.196249158869842e33,
         "best_loss": 36.678070068359375,
         "iters": 611,
         "train_acc": 0.10000000149011612,
@@ -1660,7 +1660,7 @@
       "maxiter": 1000000,
       "run": {
         "name": "QQN-L50-Fix-NoRem",
-        "final_loss": 4.4367048158301975e+24,
+        "final_loss": 4.4367048158301975e24,
         "best_loss": 24.659629821777344,
         "iters": 15,
         "train_acc": 0.12573333084583282,
@@ -1704,7 +1704,7 @@
       "maxiter": 1000000,
       "run": {
         "name": "QQN-L50-Fix-NoRem",
-        "final_loss": 1.1243058092592574e+34,
+        "final_loss": 1.1243058092592574e34,
         "best_loss": 31.893104553222656,
         "iters": 124,
         "train_acc": 0.09933333098888397,
@@ -1748,7 +1748,7 @@
       "maxiter": 1000000,
       "run": {
         "name": "QQN-L50-Fix-NoRem",
-        "final_loss": 1.3263351236120365e+31,
+        "final_loss": 1.3263351236120365e31,
         "best_loss": 36.678070068359375,
         "iters": 246,
         "train_acc": 0.10000000149011612,
@@ -5752,7 +5752,7 @@
       "maxiter": 1000000,
       "run": {
         "name": "QQN-A+L-Fix-S4-NoRem",
-        "final_loss": 3.728109113389589e+27,
+        "final_loss": 3.728109113389589e27,
         "best_loss": 24.659629821777344,
         "iters": 13,
         "train_acc": 0.10573333501815796,
@@ -5796,7 +5796,7 @@
       "maxiter": 1000000,
       "run": {
         "name": "QQN-A+L-Fix-S4-NoRem",
-        "final_loss": 6.247024436478478e+30,
+        "final_loss": 6.247024436478478e30,
         "best_loss": 31.893104553222656,
         "iters": 938,
         "train_acc": 0.1112000048160553,
@@ -5840,7 +5840,7 @@
       "maxiter": 1000000,
       "run": {
         "name": "QQN-A+L-Fix-S4-NoRem",
-        "final_loss": 1.196249158869842e+33,
+        "final_loss": 1.196249158869842e33,
         "best_loss": 36.678070068359375,
         "iters": 611,
         "train_acc": 0.10000000149011612,
@@ -7116,7 +7116,7 @@
       "maxiter": 1000000,
       "run": {
         "name": "QQN-A+L-Fix-NoRem",
-        "final_loss": 4.4367048158301975e+24,
+        "final_loss": 4.4367048158301975e24,
         "best_loss": 24.659629821777344,
         "iters": 15,
         "train_acc": 0.12573333084583282,
@@ -7160,7 +7160,7 @@
       "maxiter": 1000000,
       "run": {
         "name": "QQN-A+L-Fix-NoRem",
-        "final_loss": 1.1243058092592574e+34,
+        "final_loss": 1.1243058092592574e34,
         "best_loss": 31.893104553222656,
         "iters": 124,
         "train_acc": 0.09933333098888397,
@@ -7204,7 +7204,7 @@
       "maxiter": 1000000,
       "run": {
         "name": "QQN-A+L-Fix-NoRem",
-        "final_loss": 1.3263351236120365e+31,
+        "final_loss": 1.3263351236120365e31,
         "best_loss": 36.678070068359375,
         "iters": 246,
         "train_acc": 0.10000000149011612,

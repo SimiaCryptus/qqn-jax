@@ -22,11 +22,11 @@ purposes:
 
 A `Region` is a triple of pure functions:
 
-| Function | Signature | Responsibility |
-|----------|-----------|----------------|
-| `init`    | `init(params) -> state`                    | Produce the initial region state given the model parameters. |
-| `project` | `project(params, candidate, state) -> point` | Map a candidate point into the feasible region. |
-| `update`  | `update(state, info) -> state`             | Evolve the region state using step feedback (`info`). |
+| Function  | Signature                                    | Responsibility                                               |
+| --------- | -------------------------------------------- | ------------------------------------------------------------ |
+| `init`    | `init(params) -> state`                      | Produce the initial region state given the model parameters. |
+| `project` | `project(params, candidate, state) -> point` | Map a candidate point into the feasible region.              |
+| `update`  | `update(state, info) -> state`               | Evolve the region state using step feedback (`info`).        |
 
 All functions are intended to be side-effect free (JAX-friendly), so the
 region can be embedded inside `jit`/`scan` transformations.
@@ -103,7 +103,7 @@ state = region.update(state, info)  # == state (unchanged)
 
 ## Discussion
 
-The `IdentityRegion` embodies the *null object* design pattern applied to
+The `IdentityRegion` embodies the _null object_ design pattern applied to
 optimization constraints. Rather than sprinkling optional/`None` checks
 throughout the optimizer, callers can always operate on a valid `Region`;
 when no constraint is desired, they simply supply the identity region.

@@ -17,15 +17,15 @@ so the code is safe to `jit` and `vmap`.
 The oracle carries an immutable `LBFGSState` (a `NamedTuple`) with the
 following fields:
 
-| Field         | Shape                | Meaning                                        |
-|---------------|----------------------|------------------------------------------------|
-| `s_history`   | `(history_size, n)`  | parameter differences `sₖ = xₖ₊₁ - xₖ`         |
-| `y_history`   | `(history_size, n)`  | gradient differences `yₖ = ∇fₖ₊₁ - ∇fₖ`        |
-| `rho_history` | `(history_size,)`    | curvature scalars `ρₖ = 1 / (yₖᵀsₖ)`           |
-| `step_count`  | scalar `int32`       | number of valid entries currently stored       |
-| `gamma`       | scalar               | initial Hessian scaling `H₀ = γ·I`             |
-| `prev_params` | `(n,)`               | previous parameters (for computing `s`)        |
-| `prev_grad`   | `(n,)`               | previous gradient (for computing `y`)          |
+| Field         | Shape               | Meaning                                  |
+| ------------- | ------------------- | ---------------------------------------- |
+| `s_history`   | `(history_size, n)` | parameter differences `sₖ = xₖ₊₁ - xₖ`   |
+| `y_history`   | `(history_size, n)` | gradient differences `yₖ = ∇fₖ₊₁ - ∇fₖ`  |
+| `rho_history` | `(history_size,)`   | curvature scalars `ρₖ = 1 / (yₖᵀsₖ)`     |
+| `step_count`  | scalar `int32`      | number of valid entries currently stored |
+| `gamma`       | scalar              | initial Hessian scaling `H₀ = γ·I`       |
+| `prev_params` | `(n,)`              | previous parameters (for computing `s`)  |
+| `prev_grad`   | `(n,)`              | previous gradient (for computing `y`)    |
 
 ### Buffer ordering
 

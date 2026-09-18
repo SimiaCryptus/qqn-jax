@@ -4,7 +4,7 @@
 
 The `OrthantRegion` implements a **pure geometric projection** that
 constrains an optimization step so that no coordinate crosses zero. Each
-coordinate is kept within the *orthant* (the sign region) defined by the
+coordinate is kept within the _orthant_ (the sign region) defined by the
 current point. This is useful for optimization problems where sign changes
 of variables are meaningless, forbidden, or where a sparsity-inducing
 boundary at zero is desired.

@@ -21,7 +21,7 @@ defined in `run_reports.cjs` but were **not** run in this batch.
 Shared by every cell (`BASE_PARAMS` in `run_reports.cjs`):
 
 | knob      | value                                                                                                                |
-|-----------|----------------------------------------------------------------------------------------------------------------------|
+| --------- | -------------------------------------------------------------------------------------------------------------------- |
 | data      | Fashion-MNIST, 5 000 train / 2 000 test, balanced, `DATA_SEED=0`                                                     |
 | model     | `FlatMLP` 784→128→128→10, tanh, 118 282 parameters                                                                   |
 | optimizer | QQN, `Fallback[LBFGS(50), Adam(1e-3)]`, `armijo_wolfe{c1=1e-9,c2=0.7,max_iter=10}`, `remember_step_size=False`       |
@@ -36,7 +36,7 @@ Pivot operating point (`EG_BASELINE`): `H_MEM=0.5`, `TAU=0.1`, `KAPPA=0.1`,
 Each run evaluates the four cells of §7.4:
 
 | cell        | objective                         | region               |
-|-------------|-----------------------------------|----------------------|
+| ----------- | --------------------------------- | -------------------- |
 | ERM         | plain CE                          | none                 |
 | Gate-Obj    | `make_gated_loss` (α-weighted CE) | none                 |
 | Region-Only | plain CE                          | `EntropyGatedRegion` |
@@ -57,7 +57,7 @@ EG-PTGP cross-seed churn is ≤ −30 % relative to ERM; H2 passes if EG-PTGP EC
 ## Baseline (`eg_baseline`, `results/…_eg_baseline_20260916_140751.log`)
 
 | cell        | train acc     | test acc      | \|M\|/N | H     | ECE           | sECE    | matched ERM | cross  | time/run |
-|-------------|---------------|---------------|---------|-------|---------------|---------|-------------|--------|----------|
+| ----------- | ------------- | ------------- | ------- | ----- | ------------- | ------- | ----------- | ------ | -------- |
 | ERM         | 1.0000        | 0.8387±0.0019 | 1.000   | 0.011 | 0.1195        | +0.1189 | 0.1325      | 0.0663 | 7.5 s    |
 | Gate-Obj    | 0.8770±0.0410 | 0.8207±0.0190 | 0.721   | 0.513 | 0.0309±0.0163 | −0.0143 | 0.0438      | 0.0978 | 10.3 s   |
 | Region-Only | 1.0000        | 0.8405±0.0032 | 1.000   | 0.011 | 0.1195        | +0.1188 | 0.1325      | 0.0678 | 14.0 s   |
@@ -66,7 +66,7 @@ EG-PTGP cross-seed churn is ≤ −30 % relative to ERM; H2 passes if EG-PTGP EC
 Region diagnostics (`ProjectionRecorder`, means over projections):
 
 | cell        | binding | \|s*\|/\|step\| | cos    | #λ>0 | #valid | λmax   | guard | resid |
-|-------------|---------|-----------------|--------|------|--------|--------|-------|-------|
+| ----------- | ------- | --------------- | ------ | ---- | ------ | ------ | ----- | ----- |
 | Region-Only | 0.466   | 0.9997          | 0.9998 | 0.47 | 0.98   | 3.1e-4 | 0     | 7e-9  |
 | EG-PTGP     | 0.125   | 0.9989          | 0.9993 | 0.13 | 1.00   | 7.3e-5 | 0     | 4e-10 |
 
@@ -77,7 +77,7 @@ freeze anywhere).
 ## H_mem sweep (`POLICY=mean`, `TAU=0.1`) — EG-PTGP row
 
 | H_mem | train acc     | test acc      | \|M\|/N | ECE           | sECE    | matched ERM | rel.    | cross (vs ERM 0.0663) | binding | H1   | H2   |
-|-------|---------------|---------------|---------|---------------|---------|-------------|---------|-----------------------|---------|------|------|
+| ----- | ------------- | ------------- | ------- | ------------- | ------- | ----------- | ------- | --------------------- | ------- | ---- | ---- |
 | 0.3   | 0.9630±0.0381 | 0.8315±0.0024 | 0.883   | 0.0785±0.0407 | +0.0779 | 0.1010      | −22.3 % | 0.0862 (+29.9 %)      | 0.040   | FAIL | PASS |
 | 0.4   | 0.8898±0.0657 | 0.8177±0.0142 | 0.716   | 0.0511±0.0452 | +0.0158 | 0.0555      | −7.9 %  | 0.1167 (+76.1 %)      | 0.064   | FAIL | PASS |
 | 0.5   | 0.8868±0.0291 | 0.8301±0.0112 | 0.735   | 0.0302±0.0135 | −0.0186 | 0.0486      | −37.9 % | 0.0771 (+16.3 %)      | 0.125   | FAIL | PASS |
@@ -85,13 +85,13 @@ freeze anywhere).
 
 At `H_mem=0.3` two of five EG-PTGP seeds and two Gate-Obj seeds escaped the
 hinge and trained to ≈100 % train accuracy (ECE ≈ 0.13, i.e. ERM), which is
-what drives the large std. At `0.6` the gate is *underconfident* (sECE −0.03)
+what drives the large std. At `0.6` the gate is _underconfident_ (sECE −0.03)
 and no longer beats the matched-accuracy ERM baseline.
 
 ## τ sweep (`POLICY=mean`, `H_MEM=0.5`) — EG-PTGP row
 
 | τ    | train acc     | test acc      | \|M\|/N | ECE           | sECE    | matched ERM | rel.    | cross            | H1   | H2    |
-|------|---------------|---------------|---------|---------------|---------|-------------|---------|------------------|------|-------|
+| ---- | ------------- | ------------- | ------- | ------------- | ------- | ----------- | ------- | ---------------- | ---- | ----- |
 | 0.02 | 0.8288±0.0306 | 0.7954±0.0261 | 0.442   | 0.0527±0.0100 | −0.0445 | 0.0272      | +93.6 % | 0.1003 (+51.3 %) | FAIL | FAIL  |
 | 0.05 | 0.8488±0.0143 | 0.8124±0.0081 | 0.548   | 0.0494±0.0133 | −0.0418 | 0.0278      | +77.9 % | 0.0651 (−1.7 %)  | FAIL | FAIL  |
 | 0.1  | 0.8868±0.0291 | 0.8301±0.0112 | 0.735   | 0.0302±0.0135 | −0.0186 | 0.0486      | −37.9 % | 0.0771 (+16.3 %) | FAIL | PASS  |
@@ -110,7 +110,7 @@ inert.
 ## Region-policy sweep (`H_MEM=0.5`, `TAU=0.1`) — EG-PTGP row
 
 | policy   | train acc     | test acc      | ECE               | sECE    | matched ERM | rel.    | cross               | binding | \|s*\|/\|step\| | #valid | time/run | H1   | H2   |
-|----------|---------------|---------------|-------------------|---------|-------------|---------|---------------------|---------|-----------------|--------|----------|------|------|
+| -------- | ------------- | ------------- | ----------------- | ------- | ----------- | ------- | ------------------- | ------- | --------------- | ------ | -------- | ---- | ---- |
 | mean     | 0.8868±0.0291 | 0.8301±0.0112 | 0.0302±0.0135     | −0.0186 | 0.0486      | −37.9 % | 0.0771 (+16.3 %)    | 0.125   | 0.9989          | 1.00   | 27 s     | FAIL | PASS |
 | class    | 0.8880±0.0410 | 0.8271±0.0082 | 0.0360±0.0090     | −0.0119 | 0.0483      | −25.5 % | 0.0870 (+31.2 %)    | 0.259   | 0.9973          | 3.91   | 41 s     | FAIL | PASS |
 | pair     | 0.8917±0.0194 | 0.8317±0.0042 | **0.0205±0.0072** | −0.0066 | 0.0447      | −54.2 % | 0.0742 (+11.8 %)    | 0.481   | 0.9931          | 10.78  | 157 s    | FAIL | PASS |
@@ -132,7 +132,7 @@ clears the seed noise (ECE std ≈ 0.007–0.014) and both cost 3–6× more.
 
 1. **The constraint channel does nothing measurable.** Across 15 runs
    Region-Only tracks ERM to within seed noise on accuracy, ECE and churn.
-   The constraints *do* bind (13–61 % of projections in EG-PTGP, up to 91 %
+   The constraints _do_ bind (13–61 % of projections in EG-PTGP, up to 91 %
    in Region-Only/`sample`) but the projected step is ≥ 97.5 % of the raw
    step in norm and cosine ≥ 0.98 — the cone is almost never violated by
    more than a rounding error, so `λ` stays ~1e-4. The dead-zone guard never
@@ -149,13 +149,13 @@ clears the seed noise (ECE std ≈ 0.007–0.014) and both cost 3–6× more.
    cells spend most of their 300 iterations at `t = 0` with
    `‖Δθ‖ ≈ 1e-4` and `f` constant to 8 digits — the objective is flat on
    the hinge plateau, Armijo rejects every trial, and progress happens in
-   rare bursts when a few samples cross `H_mem`. This is *not* the H8
+   rare bursts when a few samples cross `H_mem`. This is _not_ the H8
    dead zone (which requires `‖Δθ‖ = 0`), so `FREEZE_PATIENCE` never
    triggered; the benchmark logs the discrepancy as the
    `state.step_size==0 while ||dtheta||>0` note.
 5. **H1 is not supported at any operating point.** Cross-seed churn of
    EG-PTGP is 0.065–0.117 vs ERM 0.066; the best cells (`gradient`,
-   `random`, τ=0.05) merely match ERM. Under-converged models disagree *more* across seeds, not less.
+   `random`, τ=0.05) merely match ERM. Under-converged models disagree _more_ across seeds, not less.
 6. **H2 passes only in the τ=0.1, H_mem∈[0.3,0.5] band, and only
    because of Gate-Obj.** Outside that band the gate is either inert (τ ≥ 0.25, H_mem too low) or underconfident (τ ≤
    0.05, H_mem = 0.6).

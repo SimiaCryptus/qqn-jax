@@ -2,8 +2,8 @@
 
 ## Overview
 
-The **ADAM oracle** (`AdamOracle`) implements the *adaptive moment
-estimation* algorithm as a search-direction *oracle*. Rather than being a
+The **ADAM oracle** (`AdamOracle`) implements the _adaptive moment
+estimation_ algorithm as a search-direction _oracle_. Rather than being a
 stand-alone optimizer loop, it exposes the three-function `Oracle`
 interface (`init`, `direction`, `update`) so that the ADAM update can be
 embedded inside a broader optimization framework (e.g. one driven by a line
@@ -12,12 +12,12 @@ search along a quadratic path).
 ADAM combines two ideas:
 
 1. **Momentum** — an exponentially decaying running mean of the gradient
-   (the *first moment* `m`).
+   (the _first moment_ `m`).
 2. **Adaptive per-parameter scaling** — an exponentially decaying running
-   mean of the squared gradient (the *second moment* `v`), used to
+   mean of the squared gradient (the _second moment_ `v`), used to
    normalize each coordinate of the step.
 
-Both moving averages are *bias-corrected* to counteract their
+Both moving averages are _bias-corrected_ to counteract their
 zero-initialization.
 
 ## Mathematical Formulation
@@ -34,29 +34,29 @@ direction ← − learning_rate · m̂ / (√v̂ + ε)
 
 The returned `direction` is the classical ADAM step, **scaled by
 `learning_rate`**. This scaling is deliberate: it makes the `t = 1`
-endpoint of the oracle a *genuine* ADAM step. Consequently, taking a fixed
+endpoint of the oracle a _genuine_ ADAM step. Consequently, taking a fixed
 unit step along the resulting quadratic path (`line_search="fixed"`)
 reproduces plain ADAM's per-iteration behavior, instead of an unscaled —
 and typically catastrophically large — update.
 
 ## Hyperparameters
 
-| Parameter        | Default | Meaning                                              |
-|------------------|---------|------------------------------------------------------|
-| `beta1`          | `0.9`   | Decay rate for the first moment (momentum).          |
-| `beta2`          | `0.999` | Decay rate for the second moment (energy).           |
-| `epsilon`        | `1e-8`  | Numerical-stability term added to `√v̂`.             |
-| `learning_rate`  | `1e-3`  | Overall step scaling applied to the ADAM direction.  |
+| Parameter       | Default | Meaning                                             |
+| --------------- | ------- | --------------------------------------------------- |
+| `beta1`         | `0.9`   | Decay rate for the first moment (momentum).         |
+| `beta2`         | `0.999` | Decay rate for the second moment (energy).          |
+| `epsilon`       | `1e-8`  | Numerical-stability term added to `√v̂`.             |
+| `learning_rate` | `1e-3`  | Overall step scaling applied to the ADAM direction. |
 
 ## State
 
 The oracle carries an `AdamState` `NamedTuple`:
 
-| Field  | Type          | Description                                        |
-|--------|---------------|----------------------------------------------------|
-| `m`    | `jnp.ndarray` | First-moment (momentum) estimate of the gradient.  |
-| `v`    | `jnp.ndarray` | Second-moment (energy) estimate of the gradient.   |
-| `step` | `jnp.ndarray` | Iteration counter (int32) used for bias correction.|
+| Field  | Type          | Description                                         |
+| ------ | ------------- | --------------------------------------------------- |
+| `m`    | `jnp.ndarray` | First-moment (momentum) estimate of the gradient.   |
+| `v`    | `jnp.ndarray` | Second-moment (energy) estimate of the gradient.    |
+| `step` | `jnp.ndarray` | Iteration counter (int32) used for bias correction. |
 
 `init` allocates zero-filled `m` and `v` matching the shape of `params`
 (via `jax.tree_util.tree_map`), and sets `step = 0`.
@@ -72,7 +72,7 @@ avoid a strongly biased (near-zero) direction.
 ### `direction(params, grad, state) -> (direction, state)`
 
 Computes the ADAM step **without mutating the persisted moments**. It uses
-a *provisional* `t = state.step + 1` together with locally folded `m` and
+a _provisional_ `t = state.step + 1` together with locally folded `m` and
 `v` to build the direction. The state is returned unchanged; committing the
 moments is deferred to `update`. This separation lets a line search probe
 the direction repeatedly without corrupting the accumulated moments.
@@ -80,13 +80,13 @@ the direction repeatedly without corrupting the accumulated moments.
 ### `update(state, info) -> AdamState`
 
 Commits the moment integration once a step outcome is known. It supports
-two modes depending on whether a *point history* is published:
+two modes depending on whether a _point history_ is published:
 
 - **No history** (`publish(info) is None`): a single fold using
   `info.grad` is applied, and `step` is incremented by one.
 
 - **With history**: a sequence of gradients (`grad_seq`) and a validity
-  mask (`valid_seq`) is scanned with `jax.lax.scan`. Each *valid* gradient
+  mask (`valid_seq`) is scanned with `jax.lax.scan`. Each _valid_ gradient
   folds into `m` and `v`; invalid entries leave the moments unchanged
   (`jnp.where(valid, new, old)`). This allows batching several candidate
   gradients while only accepting the ones marked valid. `step` is

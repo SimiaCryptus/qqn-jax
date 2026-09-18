@@ -4,8 +4,8 @@
 
 The `oracle.py` module defines a **pure, swappable oracle interface** used
 to abstract the computation of a search direction in an optimization
-routine. By separating *what direction to move* from *how far to move*
-(the line search) and *how the iterate is updated*, the oracle becomes a
+routine. By separating _what direction to move_ from _how far to move_
+(the line search) and _how the iterate is updated_, the oracle becomes a
 plug-in component that can implement anything from plain gradient descent to
 quasi-Newton methods (e.g. L-BFGS) without changing the surrounding solver.
 
@@ -80,14 +80,14 @@ to populate the fields relevant to a given oracle.
 
 ### Core step fields
 
-| Field        | Meaning                                            |
-|--------------|----------------------------------------------------|
-| `params`     | Iterate `x` **before** the step.                   |
-| `new_params` | Accepted iterate `x_new`.                          |
-| `grad`       | Gradient `∇f(x)` **before** the step.              |
-| `new_grad`   | Gradient `∇f(x_new)` **after** the step.           |
-| `t`          | Chosen interpolation parameter along the direction.|
-| `step_size`  | Accepted step size `α`.                            |
+| Field        | Meaning                                             |
+| ------------ | --------------------------------------------------- |
+| `params`     | Iterate `x` **before** the step.                    |
+| `new_params` | Accepted iterate `x_new`.                           |
+| `grad`       | Gradient `∇f(x)` **before** the step.               |
+| `new_grad`   | Gradient `∇f(x_new)` **after** the step.            |
+| `t`          | Chosen interpolation parameter along the direction. |
+| `step_size`  | Accepted step size `α`.                             |
 
 From these, a quasi-Newton oracle can form the standard curvature pair:
 
@@ -98,15 +98,15 @@ From these, a quasi-Newton oracle can form the standard curvature pair:
 
 The `probe_*` fields optionally carry information gathered by the line
 search while probing candidate points along the direction. These enable
-richer oracles that learn from *all* function/gradient evaluations, not just
+richer oracles that learn from _all_ function/gradient evaluations, not just
 the two endpoints.
 
-| Field          | Shape / Type      | Meaning                              |
-|----------------|-------------------|--------------------------------------|
-| `probe_params` | `(k, n)` buffer   | Line-search probe points.            |
-| `probe_grads`  | `(k, n)` buffer   | Gradients at those probe points.     |
-| `probe_valid`  | `(k,)` bool mask  | Which probe slots are filled.        |
-| `probe_alphas` | `(k,)`            | Step sizes associated with probes.   |
+| Field          | Shape / Type     | Meaning                            |
+| -------------- | ---------------- | ---------------------------------- |
+| `probe_params` | `(k, n)` buffer  | Line-search probe points.          |
+| `probe_grads`  | `(k, n)` buffer  | Gradients at those probe points.   |
+| `probe_valid`  | `(k,)` bool mask | Which probe slots are filled.      |
+| `probe_alphas` | `(k,)`           | Step sizes associated with probes. |
 
 Here `k` is the maximum number of probe slots and `n` is the parameter
 dimensionality. The `probe_valid` mask lets consumers ignore unused slots in

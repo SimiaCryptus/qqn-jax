@@ -9,7 +9,7 @@ design, mathematics, and practical trade-offs.
 
 ## 1. Overview
 
-Shampoo is a *full-matrix-inspired* preconditioner that maintains
+Shampoo is a _full-matrix-inspired_ preconditioner that maintains
 second-moment statistics of the gradients and uses their (matrix)
 inverse roots to rescale the gradient before taking a step. Unlike
 diagonal methods (e.g. Adam) that only capture per-coordinate scaling,
@@ -117,7 +117,7 @@ flow on traced values):
 - **keep** branch: return the raw (negated) gradient and leave `L`
   unchanged.
 
-Note that `R` is updated *every* step regardless of the branch, while
+Note that `R` is updated _every_ step regardless of the branch, while
 `L` is only committed to on refresh steps. On non-refresh steps the
 direction falls back to plain gradient descent (`d = -g`), which keeps
 progress flowing between expensive refreshes.
@@ -126,17 +126,18 @@ progress flowing between expensive refreshes.
 
 ## 5. Parameters
 
-| Parameter     | Default | Meaning                                                        |
-|---------------|---------|----------------------------------------------------------------|
+| Parameter     | Default | Meaning                                                                         |
+| ------------- | ------- | ------------------------------------------------------------------------------- |
 | `block_size`  | `128`   | Reserved for block-partitioning large tensors (unused in the flat-vector path). |
-| `update_freq` | `20`    | Static cadence (in steps) for recomputing inverse roots.       |
-| `epsilon`     | `1e-6`  | Regularization / eigenvalue clamp for numerical stability.     |
+| `update_freq` | `20`    | Static cadence (in steps) for recomputing inverse roots.                        |
+| `epsilon`     | `1e-6`  | Regularization / eigenvalue clamp for numerical stability.                      |
 
 ---
 
 ## 6. Discussion
 
 ### Strengths
+
 - Captures cross-coordinate curvature through the left factor `L`,
   unlike diagonal adaptive methods.
 - The Kronecker factorization keeps the preconditioner tractable and
@@ -145,6 +146,7 @@ progress flowing between expensive refreshes.
   code fully compatible with `jax.jit`.
 
 ### Limitations & caveats
+
 - The current flat-vector implementation forms an `n × n` matrix `L`,
   giving `O(n²)` memory and `O(n³)` refresh cost. This does **not**
   scale to very large `n`; genuine block-partitioning (the intent of
@@ -171,5 +173,5 @@ optimization loop.
 
 ## References
 
-- V. Gupta, T. Koren, Y. Singer. *Shampoo: Preconditioned Stochastic
-  Tensor Optimization.* ICML 2018.
+- V. Gupta, T. Koren, Y. Singer. _Shampoo: Preconditioned Stochastic
+  Tensor Optimization._ ICML 2018.

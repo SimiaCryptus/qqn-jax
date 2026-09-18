@@ -25,7 +25,7 @@ Python-level control flow depends on traced values).
 
 ## Reference
 
-Nocedal & Wright, *Numerical Optimization*, Algorithms 3.5 and 3.6
+Nocedal & Wright, _Numerical Optimization_, Algorithms 3.5 and 3.6
 (line search satisfying the strong Wolfe conditions, plus the `zoom`
 subroutine).
 
@@ -42,23 +42,23 @@ armijo_wolfe_search(
 
 ### Parameters
 
-| Name           | Meaning                                                                 |
-|----------------|-------------------------------------------------------------------------|
-| `eval_at`      | Callable `t -> (params, value, grad, slope)` evaluating φ and φ' at `t`.|
-| `params`       | Current parameters (used only to shape the probe buffers).             |
-| `value`        | φ(0), the value at the current point.                                  |
-| `grad`         | Gradient at the current point (bookkeeping).                           |
-| `slope0`       | φ'(0), the directional derivative at `t = 0`. Should be negative.      |
-| `init_step`    | Initial trial step length (clamped to `max_step`).                     |
-| `c1`           | Armijo sufficient-decrease constant (typically `1e-4`).                |
-| `c2`           | Wolfe curvature constant (typically `0.9`). Requires `0 < c1 < c2 < 1`.|
-| `max_iter`     | Maximum iterations for **each** of the bracket and zoom phases.        |
-| `temperature`  | Initial temperature for optional stochastic (Metropolis) acceptance.   |
-| `cooling`      | Multiplicative cooling factor applied to the temperature.              |
-| `seed`         | PRNG seed for the stochastic acceptance.                               |
-| `max_probes`   | Capacity of the probe-recording buffers.                               |
-| `record_probes`| If `False`, disables probe recording (buffer size collapses to 1).     |
-| `max_step`     | Upper bound on the step length.                                        |
+| Name            | Meaning                                                                  |
+| --------------- | ------------------------------------------------------------------------ |
+| `eval_at`       | Callable `t -> (params, value, grad, slope)` evaluating φ and φ' at `t`. |
+| `params`        | Current parameters (used only to shape the probe buffers).               |
+| `value`         | φ(0), the value at the current point.                                    |
+| `grad`          | Gradient at the current point (bookkeeping).                             |
+| `slope0`        | φ'(0), the directional derivative at `t = 0`. Should be negative.        |
+| `init_step`     | Initial trial step length (clamped to `max_step`).                       |
+| `c1`            | Armijo sufficient-decrease constant (typically `1e-4`).                  |
+| `c2`            | Wolfe curvature constant (typically `0.9`). Requires `0 < c1 < c2 < 1`.  |
+| `max_iter`      | Maximum iterations for **each** of the bracket and zoom phases.          |
+| `temperature`   | Initial temperature for optional stochastic (Metropolis) acceptance.     |
+| `cooling`       | Multiplicative cooling factor applied to the temperature.                |
+| `seed`          | PRNG seed for the stochastic acceptance.                                 |
+| `max_probes`    | Capacity of the probe-recording buffers.                                 |
+| `record_probes` | If `False`, disables probe recording (buffer size collapses to 1).       |
+| `max_step`      | Upper bound on the step length.                                          |
 
 ### Conditions
 
@@ -67,7 +67,7 @@ armijo_wolfe_search(
 - **Strong Wolfe (curvature):**
   `|φ'(t)| ≤ c2 · |φ'(0)|`
 
-A point is *accepted* when both conditions hold, or (optionally) when a
+A point is _accepted_ when both conditions hold, or (optionally) when a
 Metropolis criterion accepts an increase given the current temperature.
 
 ## Algorithm
@@ -80,7 +80,7 @@ Metropolis criterion accepts an increase given the current temperature.
 3. Classify the initial point:
    - **Armijo violated** → bracket found on side A (`[0, a0]`).
    - **Armijo satisfied, curvature satisfied (or stochastic accept)** →
-     *found*, terminate early.
+     _found_, terminate early.
    - **Armijo satisfied, positive slope `s0 ≥ 0`** → bracket found on
      side C (`[a0, 0]`, i.e. minimum lies below `a0`).
    - Otherwise → keep growing.
@@ -116,7 +116,7 @@ Runs only when a bracket was produced (`bracketed`). It performs
 2. Update best-so-far.
 3. **shrink_hi** if Armijo fails at `mid` or `φ(mid) ≥ φ(lo)` → move the
    high endpoint to `mid`.
-4. Otherwise check strong Wolfe / stochastic acceptance → *found*.
+4. Otherwise check strong Wolfe / stochastic acceptance → _found_.
 5. Otherwise `flip` the interval if the slope sign indicates the
    minimum is on the other side (`s·(hi-lo) ≥ 0`), then advance `lo` to
    `mid`.

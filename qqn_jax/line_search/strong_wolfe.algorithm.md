@@ -12,7 +12,7 @@ decrease)** condition and the **strong curvature** condition.
 A key design decision is that the search is **path-agnostic**: the full,
 possibly multidimensional, path or trust region is encapsulated inside
 the `eval_at` callable. The optimizer therefore only ever sees a
-*scalar* one-dimensional problem — a single-element parameter `t` with a
+_scalar_ one-dimensional problem — a single-element parameter `t` with a
 unit update direction and value function `φ(t)`.
 
 ## The Strong Wolfe Conditions
@@ -45,13 +45,13 @@ Typical requirements are `0 < c1 < c2 < 1`. The defaults used here are
 
 2. **Configure Optax zoom line search.** The parameters map as:
 
-   | Optax argument            | Source          | Meaning                        |
-   |---------------------------|-----------------|--------------------------------|
-   | `max_linesearch_steps`    | `max_iter`      | zoom iteration budget          |
-   | `curv_rtol`               | `c2`            | strong curvature tolerance     |
-   | `slope_rtol` / `tol`      | `c1`            | Armijo / sufficient decrease   |
-   | `initial_guess_strategy`  | `"one"`         | start trials from `t = 1`      |
-   | `max_learning_rate`       | `max_step`      | upper bound on the step        |
+   | Optax argument           | Source     | Meaning                      |
+   | ------------------------ | ---------- | ---------------------------- |
+   | `max_linesearch_steps`   | `max_iter` | zoom iteration budget        |
+   | `curv_rtol`              | `c2`       | strong curvature tolerance   |
+   | `slope_rtol` / `tol`     | `c1`       | Armijo / sufficient decrease |
+   | `initial_guess_strategy` | `"one"`    | start trials from `t = 1`    |
+   | `max_learning_rate`      | `max_step` | upper bound on the step      |
 
 3. **Run one update.** `ls.update` returns `scaled_updates`, whose single
    component is the accepted step `t`.
@@ -90,6 +90,7 @@ Typical requirements are `0 < c1 < c2 < 1`. The defaults used here are
 ## Return Value
 
 A `LineSearchResult` containing:
+
 - `step_size`: the accepted step `t`.
 - `new_value`, `new_grad`, `new_params`: state at the accepted step.
 - `done`: acceptance flag.

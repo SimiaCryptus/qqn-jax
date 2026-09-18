@@ -1,6 +1,6 @@
 ---
 transforms:
-   - (.*)/fashion_mnist_mlp_comparison(.*).log -> $1/fashion_mnist_mlp_comparison$2.analysis.md
+  - (.*)/fashion_mnist_mlp_comparison(.*).log -> $1/fashion_mnist_mlp_comparison$2.analysis.md
 related:
   - algorithm.md
   - ../../examples/fashion_mnist_mlp_comparison.py

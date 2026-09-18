@@ -154,7 +154,7 @@ result = legacy_call()  # type: ignore[no-untyped-call]
 ```
 
 **Always** pin the specific error code in brackets so you don't accidentally
-hide *other* real errors on that line.
+hide _other_ real errors on that line.
 
 ### 5.6 Add Type Checking to Dev Dependencies
 

@@ -17,7 +17,7 @@ search to build an increasingly accurate model of the objective along the path.
 Each measurement during the path search contributes two pieces of information:
 
 1. **Fitness** — the function value `f(d(t))` at the measured point.
-2. **Gradient** — the directional derivative, which constrains the *tangent* of the
+2. **Gradient** — the directional derivative, which constrains the _tangent_ of the
    path model at that point.
 
 We use these to define a spline through the search space:
@@ -45,7 +45,7 @@ where:
 - `m_i = d/dt f(d(t))` is the measured directional derivative (the slope of the
   objective along the path at `t_i`).
 
-Note that `m_i` is the *scalar* projection of the full gradient `∇f` onto the path
+Note that `m_i` is the _scalar_ projection of the full gradient `∇f` onto the path
 tangent `d'(t_i)`:
 
 ```
@@ -117,12 +117,12 @@ near-linear case `|A| < ε` by falling back to the linear root `s = -C / B`
 
 We are effectively **mapping terrain** along the path. The spline acts as a
 watercourse model: it is naturally attracted to the lines of steepest descent — the
-paths of natural water flow. However, the *direction* of flow is not intrinsic to
+paths of natural water flow. However, the _direction_ of flow is not intrinsic to
 the terrain itself; a valley is the same valley whether you traverse it upstream or
 downstream.
 
 We therefore treat **upstream and downstream as one symmetric feature**. What
-matters is the *shape* of the channel, not the arbitrary sign convention of the
+matters is the _shape_ of the channel, not the arbitrary sign convention of the
 parameterization.
 
 ### The Degeneracy Problem
@@ -147,7 +147,7 @@ spanning `(t_0, f_0)` and `(t_1, f_1)`, define the secant slope:
 Δ = (f_1 - f_0) / (t_1 - t_0)
 ```
 
-For each endpoint tangent `m`, if it is oriented *against* the established flow of
+For each endpoint tangent `m`, if it is oriented _against_ the established flow of
 the segment, reflect it so that upstream and downstream are mapped consistently:
 
 ```
@@ -164,12 +164,12 @@ spurious feature into the model.
 > **Note**: When `Δ = 0` (a flat secant, e.g., near a bracketed minimum), no
 > reflection is applied; the raw tangents define the local curvature directly and
 > are essential for locating the minimum precisely.
-> **Open soundness caveat.** Reflecting a *measured* directional derivative is a
+> **Open soundness caveat.** Reflecting a _measured_ directional derivative is a
 > heuristic, not a proven-safe operation: it discards the sign information of a
 > true gradient measurement and could, in principle, introduce a spurious
 > stationary point rather than remove one. No formal monotonicity- or
 > descent-preserving guarantee is given here. Safety in practice rests entirely
-> on the outer line search: the spline only ever *proposes* candidates, and a
+> on the outer line search: the spline only ever _proposes_ candidates, and a
 > candidate is accepted **only if it strictly improves fitness** (see
 > `spline_path`'s `improves = cf < bv` gate). The descent guarantee of QQN is
 > therefore inherited from the inner search's sufficient-decrease test, not from
@@ -178,8 +178,8 @@ spurious feature into the model.
 
 ### Why This Preserves Information
 
-Reflection does not discard the gradient measurement — it preserves its *magnitude*
-(the steepness of the terrain) while normalizing its *sign* to the path's local
+Reflection does not discard the gradient measurement — it preserves its _magnitude_
+(the steepness of the terrain) while normalizing its _sign_ to the path's local
 orientation. The full directional derivative still constrains the curvature of the
 segment; we have only removed the arbitrary orientation that would otherwise corrupt
 the symmetric terrain model.

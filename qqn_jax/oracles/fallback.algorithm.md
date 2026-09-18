@@ -2,9 +2,9 @@
 
 ## Overview
 
-The `Fallback` oracle composes a sequence of search-direction *oracles*
+The `Fallback` oracle composes a sequence of search-direction _oracles_
 into a single oracle that prefers the direction produced by the
-**earliest** oracle in the list whose direction is considered *valid*.
+**earliest** oracle in the list whose direction is considered _valid_.
 If none of the oracles produce a valid direction, the oracle falls back
 to the negative gradient (steepest descent), which is always a valid
 descent direction for a smooth objective.
@@ -86,7 +86,7 @@ new_state = (o_i.update(s_i, info) for each i)
 ## Design Notes / Discussion
 
 - **Branch-free selection.** All choices are made with `jnp.where`, so
-  every oracle's `direction` is *always* executed and its cost is always
+  every oracle's `direction` is _always_ executed and its cost is always
   paid. This is the standard trade-off for making control flow traceable
   under JAX: correctness and composability at the price of doing some
   redundant work.

@@ -1,5 +1,5 @@
 ---
-transforms: 
+transforms:
   - ../../qqn_jax/(.*).py -> ../../qqn_jax/$1.algorithm.md
 related:
   - ../README.md

@@ -50,13 +50,13 @@ null_search(
 - **`grad`** — Current gradient (unused by the algorithm itself).
 - **`slope0`** — Directional slope at `t = 0`. Explicitly discarded
   (`del slope0`) since no acceptance test is performed.
-- **`step_size`** *(keyword)* — The step to accept. Defaults to `1.0`.
-- **`temperature`, `cooling`, `seed`** *(keyword)* — Accepted for
+- **`step_size`** _(keyword)_ — The step to accept. Defaults to `1.0`.
+- **`temperature`, `cooling`, `seed`** _(keyword)_ — Accepted for
   interface compatibility with stochastic line searches; unused here.
-- **`max_probes`** *(keyword)* — Capacity of the probe-record buffers.
-- **`record_probes`** *(keyword)* — Whether to allocate full-size probe
+- **`max_probes`** _(keyword)_ — Capacity of the probe-record buffers.
+- **`record_probes`** _(keyword)_ — Whether to allocate full-size probe
   buffers (`max_probes`) or a minimal single-slot buffer.
-- **`max_step`** *(keyword)* — Upper bound applied to `step_size`.
+- **`max_step`** _(keyword)_ — Upper bound applied to `step_size`.
 
 ## Algorithm
 

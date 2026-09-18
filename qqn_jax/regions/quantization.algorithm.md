@@ -2,7 +2,7 @@
 
 ## Overview
 
-`QuantizationRegion` is a projection-based *region* constraint that confines
+`QuantizationRegion` is a projection-based _region_ constraint that confines
 each weight coordinate to the **rounding cell** of its starting value on a
 uniform quantization grid. It is designed to steer an optimizer toward
 grid-representable (quantized) values without hard-snapping during the
@@ -19,11 +19,11 @@ grid of representable values spaced by
 ```
 
 or by an explicit `step`. The natural regularizer associated with rounding is
-the **L1 rounding-delta penalty** `|x − round(x)|`. This is a *sawtooth*
+the **L1 rounding-delta penalty** `|x − round(x)|`. This is a _sawtooth_
 function:
 
 - its **minima** (zero error) sit exactly on the grid points `g_k`,
-- its **maxima** (largest error, `Δ/2`) sit on the *midpoints* between
+- its **maxima** (largest error, `Δ/2`) sit on the _midpoints_ between
   adjacent grid points.
 
 The midpoints (local maxima of the rounding delta) partition the real line
@@ -50,18 +50,21 @@ For each coordinate with value `x` (from `params`) and candidate `c`:
    the quantization range are pulled to the boundary before rounding.
 
 2. **Find the nearest grid index.**
+
    ```
    k = round((x_clipped − lo) / Δ)
    ```
 
 3. **Clamp the index** to the valid grid range so `g_k` stays within
    `[lo, hi]`:
+
    ```
    k_max = floor((hi − lo) / Δ)
    k     = clip(k, 0, k_max)
    ```
 
 4. **Compute the cell center** (the grid point / attractor):
+
    ```
    center = lo + k·Δ
    ```
@@ -85,13 +88,13 @@ coordinate currently sits, and the candidate is confined within it.
 
 ## Parameters
 
-| Parameter | Meaning |
-|-----------|---------|
-| `bits`    | Number of quantization bits; grid has `2**bits` levels over `[lo, hi]`. |
-| `step`    | Explicit grid spacing `Δ`; **overrides** `bits` when supplied. |
-| `lo`, `hi`| Quantization range. Values are clipped to `[lo, hi]` before rounding. |
-| `lock`    | If `True`, hard-snap to nearest grid point. If `False` (default), allow roaming within the cell. |
-| `window`  | Fraction of the half-cell explorable when `lock=False`. `1.0` exposes the full cell; smaller values tighten the box symmetrically about the grid point. |
+| Parameter  | Meaning                                                                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bits`     | Number of quantization bits; grid has `2**bits` levels over `[lo, hi]`.                                                                                 |
+| `step`     | Explicit grid spacing `Δ`; **overrides** `bits` when supplied.                                                                                          |
+| `lo`, `hi` | Quantization range. Values are clipped to `[lo, hi]` before rounding.                                                                                   |
+| `lock`     | If `True`, hard-snap to nearest grid point. If `False` (default), allow roaming within the cell.                                                        |
+| `window`   | Fraction of the half-cell explorable when `lock=False`. `1.0` exposes the full cell; smaller values tighten the box symmetrically about the grid point. |
 
 At least one of `bits` or `step` must be provided; otherwise a `ValueError`
 is raised.

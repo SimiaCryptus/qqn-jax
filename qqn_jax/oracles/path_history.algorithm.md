@@ -3,11 +3,11 @@
 ## Overview
 
 The **Path-History Momentum Oracle** (`PathHistoryMomentumOracle`) is a search-direction
-oracle that constructs a momentum term from the *actual accepted optimization
-trajectory*. Rather than folding realized parameter deltas into a single scalar
+oracle that constructs a momentum term from the _actual accepted optimization
+trajectory_. Rather than folding realized parameter deltas into a single scalar
 exponential moving average (EMA), it retains an explicit ring buffer of the last
 `history_size` accepted parameter deltas and reconstructs the momentum by geometrically
-re-weighting the *entire* stored path on every direction query.
+re-weighting the _entire_ stored path on every direction query.
 
 ## Motivation
 
@@ -21,7 +21,7 @@ This destructively compresses all past steps into a single accumulator. Once a s
 absorbed, its individual geometry can no longer be inspected or re-weighted.
 
 The path-history variant keeps the raw trajectory instead. This allows the momentum to be
-recomputed *from scratch* each time from genuine accepted steps, so:
+recomputed _from scratch_ each time from genuine accepted steps, so:
 
 - Recent steps dominate (largest geometric weight).
 - Older steps decay smoothly but still contribute exactly their geometric weight.
@@ -33,10 +33,10 @@ recomputed *from scratch* each time from genuine accepted steps, so:
 
 The oracle state is a `PathHistoryMomentumState` `NamedTuple`:
 
-| Field           | Shape                  | Description                                              |
-| --------------- | ---------------------- | -------------------------------------------------------- |
-| `delta_history` | `(history_size, n)`    | Buffer of accepted deltas Δx = x_new − x, newest first.  |
-| `step_count`    | scalar `int32`         | Number of valid entries currently stored (≤ history).    |
+| Field           | Shape               | Description                                             |
+| --------------- | ------------------- | ------------------------------------------------------- |
+| `delta_history` | `(history_size, n)` | Buffer of accepted deltas Δx = x_new − x, newest first. |
+| `step_count`    | scalar `int32`      | Number of valid entries currently stored (≤ history).   |
 
 The buffer is **most-recent-first**: index `0` is the newest accepted delta,
 index `m-1` the oldest.
@@ -86,7 +86,7 @@ depending on whether the oracle info carries a batch of published points.
 **Batched path** (`publish(info)` returns points):
 
 The `secant_view` provides a sequence of `deltas` and a `valid_seq` mask. A `lax.scan`
-replays them in order, pushing each *valid* delta onto the front of the buffer:
+replays them in order, pushing each _valid_ delta onto the front of the buffer:
 
 ```
     for (dx, valid) in (deltas, valid_seq):
@@ -100,10 +100,10 @@ enter the trajectory.
 
 ## Parameters
 
-| Parameter      | Type    | Default | Description                                                  |
-| -------------- | ------- | ------- | ------------------------------------------------------------ |
-| `history_size` | `int`   | `10`    | Number of accepted deltas retained in the buffer.            |
-| `beta`         | `float` | `0.9`   | Geometric decay base; higher values give longer memory.      |
+| Parameter      | Type    | Default | Description                                             |
+| -------------- | ------- | ------- | ------------------------------------------------------- |
+| `history_size` | `int`   | `10`    | Number of accepted deltas retained in the buffer.       |
+| `beta`         | `float` | `0.9`   | Geometric decay base; higher values give longer memory. |
 
 ## Properties and Discussion
 
@@ -129,10 +129,10 @@ enter the trajectory.
 
 ## Complexity
 
-| Operation   | Time                        | Memory                    |
-| ----------- | --------------------------- | ------------------------- |
-| `direction` | `O(history_size · n)`       | `O(n)` scratch            |
-| `update`    | `O(history_size · n)`       | `O(history_size · n)`     |
+| Operation   | Time                  | Memory                |
+| ----------- | --------------------- | --------------------- |
+| `direction` | `O(history_size · n)` | `O(n)` scratch        |
+| `update`    | `O(history_size · n)` | `O(history_size · n)` |
 
 ## Relationship to Other Oracles
 

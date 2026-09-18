@@ -2,13 +2,13 @@
 
 ## Overview
 
-The **PSD Secant Region** reshapes the *feasible set* of an optimization
+The **PSD Secant Region** reshapes the _feasible set_ of an optimization
 step using curvature information harvested from realized secant pairs. It
 is not an oracle (it does not choose a search direction); instead it
 constrains a proposed step to lie within an anisotropic ellipsoid whose
 shape is inferred from recently observed curvature.
 
-This makes it a drop-in *trust-region-style* projection that behaves
+This makes it a drop-in _trust-region-style_ projection that behaves
 generously along soft (low-curvature) directions and restrictively along
 stiff (high-curvature) directions.
 
@@ -31,7 +31,7 @@ updates approximate.
 ## The PSD Metric
 
 Rather than approximating the inverse Hessian to steer the search, this
-region *reuses* the measured curvature geometrically. It maintains a
+region _reuses_ the measured curvature geometrically. It maintains a
 bounded window of the most recent `window` accepted secant pairs and forms
 a low-rank, positive semi-definite metric:
 
@@ -64,8 +64,8 @@ and confines it to the `M`-ellipsoid of squared radius `radius²`:
     s_proj = scale · step
 
 The projected step is then added back to `params`. Because `M` is
-anisotropic, the step shrinks *hardest* along the stiff directions exposed
-by the secants and *gently* along the flat ones.
+anisotropic, the step shrinks _hardest_ along the stiff directions exposed
+by the secants and _gently_ along the flat ones.
 
 ### Limiting Behaviors
 
@@ -78,14 +78,14 @@ by the secants and *gently* along the flat ones.
 
 The region carries a `PSDSecantState`:
 
-| Field         | Shape     | Meaning                                       |
-|---------------|-----------|-----------------------------------------------|
-| `s_history`   | `(m, n)`  | window of iterate deltas `s`                  |
-| `y_history`   | `(m, n)`  | window of gradient deltas `y`                 |
-| `prev_params` | `(n,)`    | previous accepted iterate (flat)              |
-| `prev_grad`   | `(n,)`    | previous accepted gradient (flat)             |
-| `step_count`  | scalar    | number of valid columns currently stored      |
-| `initialized` | scalar    | whether the state has been initialized         |
+| Field         | Shape    | Meaning                                  |
+| ------------- | -------- | ---------------------------------------- |
+| `s_history`   | `(m, n)` | window of iterate deltas `s`             |
+| `y_history`   | `(m, n)` | window of gradient deltas `y`            |
+| `prev_params` | `(n,)`   | previous accepted iterate (flat)         |
+| `prev_grad`   | `(n,)`   | previous accepted gradient (flat)        |
+| `step_count`  | scalar   | number of valid columns currently stored |
+| `initialized` | scalar   | whether the state has been initialized   |
 
 Here `m = window` (buffer depth) and `n` is the total flattened parameter
 dimension.
@@ -93,17 +93,20 @@ dimension.
 ## Lifecycle
 
 ### `init(params)`
+
 Flattens the parameter pytree to obtain `n`, allocates zeroed `s_history`
 and `y_history` buffers of shape `(window, n)`, seeds `prev_params` with
 the flattened parameters, zeros `prev_grad`, and sets `step_count = 0`.
 
 ### `project(params, candidate, state)`
+
 Flattens `params` and `candidate`, computes `step`, applies the implicit
 metric to get `M · step`, computes the ellipsoid scale factor, scales the
 step, reshapes it back into the original pytree structure, and adds it to
 `params`.
 
 ### `update(state, info)`
+
 Forms the new secant pair from `info.new_params` and `info.new_grad`:
 
     s = new_params − prev_params
@@ -117,14 +120,15 @@ unchanged. `prev_params` and `prev_grad` are always refreshed.
 
 ## Parameters
 
-| Parameter | Default | Description                                             |
-|-----------|---------|---------------------------------------------------------|
-| `window`  | `10`    | number of secant pairs retained (buffer depth `m`)      |
-| `gamma`   | `1.0`   | isotropic floor `γ` keeping `M` positive definite       |
-| `radius`  | `1.0`   | ellipsoid radius bounding the `M`-norm of the step      |
-| `reg`     | `1e-8`  | small stabilizer added under the square root            |
+| Parameter | Default | Description                                        |
+| --------- | ------- | -------------------------------------------------- |
+| `window`  | `10`    | number of secant pairs retained (buffer depth `m`) |
+| `gamma`   | `1.0`   | isotropic floor `γ` keeping `M` positive definite  |
+| `radius`  | `1.0`   | ellipsoid radius bounding the `M`-norm of the step |
+| `reg`     | `1e-8`  | small stabilizer added under the square root       |
 
 Two internal constants guard numerical stability:
+
 - `eps = 1e-12`: curvature threshold for accepting/using secant pairs.
 
 ## Discussion
@@ -133,7 +137,7 @@ Two internal constants guard numerical stability:
 
 Traditional quasi-Newton methods invert curvature to accelerate along
 flat directions. This region takes the dual, geometric view: it leaves the
-optimizer's step direction untouched but *bounds* how far the step may
+optimizer's step direction untouched but _bounds_ how far the step may
 travel, using the same curvature information. This has several advantages:
 
 - **Composability**: it can wrap any optimizer that produces a candidate
