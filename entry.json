@@ -1,0 +1,37 @@
+{
+    "id": "qqn-jax",
+    "title": "QQN — Quadratic Quasi-Newton (JAX/Optax)",
+    "description": "A pluggable JAX/Optax optimizer that blends steepest descent with a quasi-Newton oracle along a smooth quadratic path d(t) = t(1-t)(-∇f) + t²(-H∇f), letting a single line search pick the blend. No learning rate to tune. Factors optimization into four swappable axes — gradient, oracle, search, region — so L-BFGS, Newton, momentum, Barzilai-Borwein, Anderson, trust-region, OWL-QN and projected gradient all emerge as configurations.",
+    "tags": [
+        "optimization",
+        "jax",
+        "optax",
+        "l-bfgs",
+        "quasi-newton",
+        "line-search",
+        "trust-region",
+        "machine-learning",
+        "numerical-methods",
+        "python"
+    ],
+    "category": "labs",
+    "href": "spline_demo.html",
+    "readme": "README.md",
+    "license": "Apache-2.0",
+    "seo": {
+        "title": "QQN: Quadratic Quasi-Newton Optimizer for JAX",
+        "description": "QQN interpolates gradient descent and L-BFGS along a quadratic path, discovering the right first-/second-order blend each iteration with no learning rate to tune. Pure-functional JAX: composes with jit, vmap, pmap and grad.",
+        "keywords": [
+            "quadratic quasi-newton",
+            "QQN optimizer",
+            "JAX optimizer",
+            "optax",
+            "L-BFGS",
+            "line search",
+            "learning-rate-free optimization",
+            "cubic Hermite spline search",
+            "trust region",
+            "OWL-QN"
+        ]
+    }
+}
