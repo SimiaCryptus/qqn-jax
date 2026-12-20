@@ -1,0 +1,10 @@
+title: qqn-jax
+tagline: Quadratic Quasi-Newton Optimizer for JAX
+description: Quadratic Quasi-Newton (QQN) optimizer in JAX and Optax, blending steepest descent and L-BFGS along a smooth quadratic path with no learning rate to tune.
+url: https://simiacryptus.github.io
+baseurl: /qqn-jax
+defaults:
+  - scope:
+      path: ""
+    values:
+      image: /og-image.png
