@@ -25,6 +25,8 @@ _INSTALL_HINT = (
 def _subset(xtr, ytr, xte, yte, n_train, n_test, n_classes, *, balanced, seed):
     strategy = balanced_subset if balanced else permutation_subset
     return strategy(xtr, ytr, xte, yte, n_train, n_test, n_classes, seed=seed)
+
+
 def _keep_tf_off_the_gpu():
     """TensorFlow is only used to *download* the dataset — never to compute.
     By default TF claims ~all of the device memory the instant it is
@@ -36,11 +38,10 @@ def _keep_tf_off_the_gpu():
     os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
     try:
         import tensorflow as tf  # type: ignore
+
         tf.config.set_visible_devices([], "GPU")
     except Exception:  # noqa: BLE001 - best effort; TF may be absent
         pass
-
-
 
 
 def load_image_dataset(

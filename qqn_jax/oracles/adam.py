@@ -57,7 +57,8 @@ def AdamOracle(
         clip = jnp.asarray(grad_clip_norm, dtype=scalar_dtype)
         scale = jnp.minimum(
             jnp.asarray(1.0, dtype=scalar_dtype),
-            clip / (gnorm.astype(scalar_dtype) + jnp.asarray(1e-12, dtype=scalar_dtype)),
+            clip
+            / (gnorm.astype(scalar_dtype) + jnp.asarray(1e-12, dtype=scalar_dtype)),
         )
         return jax.tree_util.tree_map(
             lambda gi: (scale.astype(gi.dtype) * gi).astype(gi.dtype), g
@@ -82,8 +83,9 @@ def AdamOracle(
             grad_eff,
         )
         v = jax.tree_util.tree_map(
-            lambda vi, g: beta2 * vi
-            + (1.0 - beta2) * (g.astype(vi.dtype) * g.astype(vi.dtype)),
+            lambda vi, g: (
+                beta2 * vi + (1.0 - beta2) * (g.astype(vi.dtype) * g.astype(vi.dtype))
+            ),
             state.v,
             grad_eff,
         )
@@ -111,8 +113,10 @@ def AdamOracle(
                 g_eff,
             )
             v = jax.tree_util.tree_map(
-                lambda vi, gi: beta2 * vi
-                + (1.0 - beta2) * (gi.astype(vi.dtype) * gi.astype(vi.dtype)),
+                lambda vi, gi: (
+                    beta2 * vi
+                    + (1.0 - beta2) * (gi.astype(vi.dtype) * gi.astype(vi.dtype))
+                ),
                 v,
                 g_eff,
             )

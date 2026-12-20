@@ -78,9 +78,7 @@ def run_variant(name, loss_fn, region, params0, logits_fn, data, cfg):
     def diagnostics(params):
         tr = logits_fn(params, X_train)
         te = logits_fn(params, X_test)
-        stats = gate_statistics(
-            tr, y_train, h_mem=cfg["h_mem"], beta=1.0 / cfg["tau"]
-        )
+        stats = gate_statistics(tr, y_train, h_mem=cfg["h_mem"], beta=1.0 / cfg["tau"])
         n_mem = jnp.sum(stats.stability > 0.05)
         train_acc = jnp.mean(stats.correct)
         te_probs = jax.nn.softmax(te, axis=-1)

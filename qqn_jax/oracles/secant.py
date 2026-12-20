@@ -51,9 +51,7 @@ def SecantOracle(alpha0: float = 1.0, alpha_max: float = 1e3) -> Oracle:
         scalar_dtype = state.alpha.dtype
         points = publish(info)
         if points is None:
-            s = jax.tree_util.tree_map(
-                lambda a, b: a - b, info.new_params, info.params
-            )
+            s = jax.tree_util.tree_map(lambda a, b: a - b, info.new_params, info.params)
             y = jax.tree_util.tree_map(lambda a, b: a - b, info.new_grad, info.grad)
         else:
             s, y = secant_view(points).newest_secant()

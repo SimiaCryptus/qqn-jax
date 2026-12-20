@@ -107,8 +107,9 @@ def AdamPreconditionedLBFGSOracle(
         c_k, g_for_v = _clip_scale_and_grad(grad, scalar_dtype)
         t = state.step + jnp.asarray(1, dtype=jnp.int32)
         v_eff = jax.tree_util.tree_map(
-            lambda vi, g: beta2 * vi
-            + (1.0 - beta2) * (g.astype(vi.dtype) * g.astype(vi.dtype)),
+            lambda vi, g: (
+                beta2 * vi + (1.0 - beta2) * (g.astype(vi.dtype) * g.astype(vi.dtype))
+            ),
             state.v,
             g_for_v,
         )
@@ -177,8 +178,10 @@ def AdamPreconditionedLBFGSOracle(
             scalar_dtype = tree_scalar_dtype(g)
             _, g_for_v = _clip_scale_and_grad(g, scalar_dtype)
             return jax.tree_util.tree_map(
-                lambda vi, gi: beta2 * vi
-                + (1.0 - beta2) * (gi.astype(vi.dtype) * gi.astype(vi.dtype)),
+                lambda vi, gi: (
+                    beta2 * vi
+                    + (1.0 - beta2) * (gi.astype(vi.dtype) * gi.astype(vi.dtype))
+                ),
                 v,
                 g_for_v,
             )
@@ -206,9 +209,7 @@ def AdamPreconditionedLBFGSOracle(
             v_new = fold_v(v, g)
             return tree_where(valid, v_new, v), None
 
-        new_v, _ = jax.lax.scan(
-            body, state.v, (points.grad_seq, points.valid_seq)
-        )
+        new_v, _ = jax.lax.scan(body, state.v, (points.grad_seq, points.valid_seq))
         return AdamPreconditionedLBFGSState(
             lbfgs=new_lbfgs, v=new_v, step=state.step + 1
         )

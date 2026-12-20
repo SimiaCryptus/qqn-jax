@@ -68,7 +68,7 @@ from experiments.data.loaders import load_image_dataset
 from experiments.models import mlp
 from experiments.models.activations import parse_activation
 from experiments.models.topology import parse_hidden_sizes
-from qqn_jax import AdamOracle, Fallback, LBFGSOracle, QQN
+from qqn_jax import QQN, AdamOracle, Fallback, LBFGSOracle
 from qqn_jax.regions.entropy_gated import (
     EntropyGatedRegion,
     ProjectionRecorder,
@@ -109,8 +109,10 @@ def _calibration(probs, labels, n_bins=15):
 
 
 def _mean_std(values):
-    arr = np.asarray([v for v in values if not (isinstance(v, float) and math.isnan(v))],
-                     dtype=np.float64)
+    arr = np.asarray(
+        [v for v in values if not (isinstance(v, float) and math.isnan(v))],
+        dtype=np.float64,
+    )
     if arr.size == 0:
         return float("nan"), float("nan")
     if arr.size == 1:
@@ -208,9 +210,7 @@ def run_variant(name, loss_fn, region, params0, logits_fn, data, cfg, seed):
     def diagnostics(params):
         tr = logits_fn(params, X_train)
         te = logits_fn(params, X_test)
-        stats = gate_statistics(
-            tr, y_train, h_mem=cfg["h_mem"], beta=1.0 / cfg["tau"]
-        )
+        stats = gate_statistics(tr, y_train, h_mem=cfg["h_mem"], beta=1.0 / cfg["tau"])
         n_mem = jnp.sum(stats.stability > 0.05)
         train_acc = jnp.mean(stats.correct)
         te_probs = jax.nn.softmax(te, axis=-1)
@@ -389,9 +389,7 @@ def main():
         "seed": env.env_int("SEED", 0),
         "log_every": env.env_int("LOG_EVERY", 10),
     }
-    cfg["line_search_options"] = dict(
-        _LINE_SEARCH_OPTIONS.get(cfg["line_search"], {})
-    )
+    cfg["line_search_options"] = dict(_LINE_SEARCH_OPTIONS.get(cfg["line_search"], {}))
     seeds_raw = env.env_str("SEEDS", "").strip()
     seeds = (
         [int(s) for s in seeds_raw.split(",") if s.strip()]
@@ -507,9 +505,7 @@ def main():
             print(f"--- {name} (seed={seed}) ---")
             params0 = model.init_params(jax.random.PRNGKey(seed))
             uses_region = region_factory is make_region
-            recorder = (
-                ProjectionRecorder() if (uses_region and region_debug) else None
-            )
+            recorder = ProjectionRecorder() if (uses_region and region_debug) else None
             region = region_factory(seed, recorder)
             summary, rows, pred = run_variant(
                 name, loss_fn, region, params0, logits_fn, data, cfg, seed
@@ -539,9 +535,7 @@ def main():
         erm_ece = np.asarray([p[1] for p in erm_pts])
         for s in all_runs:
             s["ece_matched"] = float(np.interp(s["train_acc"], erm_acc, erm_ece))
-            s["ece_rel"] = (s["ece"] - s["ece_matched"]) / max(
-                s["ece_matched"], 1e-12
-            )
+            s["ece_rel"] = (s["ece"] - s["ece_matched"]) / max(s["ece_matched"], 1e-12)
     else:
         for s in all_runs:
             s["ece_matched"] = float("nan")
@@ -554,8 +548,10 @@ def main():
         return _pm([s[key] for s in runs[name]], p)
 
     print("\n" + "=" * 118)
-    print(f"ACCURACY / COST   (mean±std over {len(seeds)} seed(s), "
-          f"matched iterations = {common_iters})")
+    print(
+        f"ACCURACY / COST   (mean±std over {len(seeds)} seed(s), "
+        f"matched iterations = {common_iters})"
+    )
     _table(
         ("variant", "iters", "stop", "train_acc", "test_acc", "|M|/N", "H", "time(s)"),
         [
@@ -573,8 +569,10 @@ def main():
         ],
     )
 
-    print("\nCALIBRATION (H2)  — sECE = mean confidence − accuracy "
-          "(+ overconfident, − underconfident)")
+    print(
+        "\nCALIBRATION (H2)  — sECE = mean confidence − accuracy "
+        "(+ overconfident, − underconfident)"
+    )
     _table(
         ("variant", "ECE", "sECE", "ERM@same train_acc", "relative"),
         [
@@ -589,11 +587,18 @@ def main():
         ],
     )
 
-    print("\nCHURN (H1)        — 'run' is a convergence diagnostic; "
-          "'cross-seed' is the deployment quantity")
+    print(
+        "\nCHURN (H1)        — 'run' is a convergence diagnostic; "
+        "'cross-seed' is the deployment quantity"
+    )
     _table(
-        ("variant", "run mean", f"run mean@{common_iters}",
-         f"tail({cfg['tail_iters']})", "cross-seed"),
+        (
+            "variant",
+            "run mean",
+            f"run mean@{common_iters}",
+            f"tail({cfg['tail_iters']})",
+            "cross-seed",
+        ),
         [
             (
                 name,
@@ -623,18 +628,36 @@ def main():
         if runs[name] and runs[name][0]["region"] is not None
     ]
     if region_rows:
-        print("\nREGION PROJECTION — if 'binding' is ~0 the constraint never "
-              "fires and the cell is ERM with extra cost")
+        print(
+            "\nREGION PROJECTION — if 'binding' is ~0 the constraint never "
+            "fires and the cell is ERM with extra cost"
+        )
         _table(
-            ("variant", "binding", "|s*|/|step|", "cos", "#λ>0", "#valid",
-             "λmax", "guard", "resid", "|v̄|"),
+            (
+                "variant",
+                "binding",
+                "|s*|/|step|",
+                "cos",
+                "#λ>0",
+                "#valid",
+                "λmax",
+                "guard",
+                "resid",
+                "|v̄|",
+            ),
             region_rows,
         )
 
     # --- machine-readable rows -------------------------------------------
     sweep_keys = (
-        "h_mem", "tau", "kappa", "zeta", "policy", "num_regions",
-        "max_constraints", "warmup",
+        "h_mem",
+        "tau",
+        "kappa",
+        "zeta",
+        "policy",
+        "num_regions",
+        "max_constraints",
+        "warmup",
     )
     tag = " ".join(f"{k}={cfg[k]}" for k in sweep_keys)
     print()

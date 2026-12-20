@@ -348,9 +348,7 @@ def is_on_half_quant_boundary(
     atol: float = 0.0,
 ) -> jnp.ndarray:
     """Boolean mask indicating coordinates lying on the target quantization lattice."""
-    q_near = round_to_half_quant(
-        x, qtype=qtype, bits=bits, step=step, lo=lo, hi=hi
-    )
+    q_near = round_to_half_quant(x, qtype=qtype, bits=bits, step=step, lo=lo, hi=hi)
     return jnp.abs(x.astype(jnp.float32) - q_near.astype(jnp.float32)) <= atol
 
 

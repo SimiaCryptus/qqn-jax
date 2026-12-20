@@ -46,10 +46,10 @@ ENABLED = ["QQN", "Adam", "L-BFGS"]
 def _oracle_axis():
     """Oracle axis: token -> ``run_qqn`` kwargs selecting the oracle."""
     return {
-         # Standard QQN oracle: L-BFGS with an Adam fallback. Additional
-         # oracle variants are intentionally *not* enabled in this report --
-         # it studies the entropy gate, not optimizer ablations.
-         "": {
+        # Standard QQN oracle: L-BFGS with an Adam fallback. Additional
+        # oracle variants are intentionally *not* enabled in this report --
+        # it studies the entropy gate, not optimizer ablations.
+        "": {
             "oracle": Fallback(
                 [LBFGSOracle(history_size=50), AdamOracle(learning_rate=1e-3)]
             )
@@ -59,8 +59,8 @@ def _oracle_axis():
 
 def _line_search_axis():
     return {
-         # Standard Armijo-Wolfe line search (single, fixed configuration).
-         "": {
+        # Standard Armijo-Wolfe line search (single, fixed configuration).
+        "": {
             "line_search": "armijo_wolfe",
             "line_search_options": {
                 "c1": 1e-9,
@@ -91,8 +91,8 @@ def _spline_axis():
     when there is no genuine oracle point).
     """
     return {
-         "": {},  # quadratic (standard)
-         # "S4": {"path_strategy": "spline", "spline_max_control_points": "4"},
+        "": {},  # quadratic (standard)
+        # "S4": {"path_strategy": "spline", "spline_max_control_points": "4"},
     }
 
 

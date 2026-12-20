@@ -69,9 +69,7 @@ def init_lbfgs_state(params, grad, history_size: int) -> LBFGSState:
         step_count=jnp.asarray(0, dtype=jnp.int32),
         gamma=new_gamma,
         prev_params=params,
-        prev_grad=jax.tree_util.tree_map(
-            lambda g, p: g.astype(p.dtype), grad, params
-        ),
+        prev_grad=jax.tree_util.tree_map(lambda g, p: g.astype(p.dtype), grad, params),
     )
 
 
@@ -123,9 +121,7 @@ def update_lbfgs_history(
         jax.tree_util.tree_map(_shift_insert, state.y_history, y),
         state.y_history,
     )
-    new_rho = jnp.where(
-        valid, _shift_insert(state.rho_history, rho), state.rho_history
-    )
+    new_rho = jnp.where(valid, _shift_insert(state.rho_history, rho), state.rho_history)
     new_count = jnp.where(
         valid,
         jnp.minimum(state.step_count + 1, history_size),

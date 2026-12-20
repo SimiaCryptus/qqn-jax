@@ -331,8 +331,6 @@ def _cone_violation(s, Vbar, eps_c, valid):
     return jnp.where(jnp.any(valid), jnp.maximum(worst, 0.0), 0.0)
 
 
-
-
 def _aggregate(assign, k: int, V, w, eps_i):
     """Weighted region means, slacks, validity mask and dispersion radii."""
     onehot = jax.nn.one_hot(assign, k, dtype=V.dtype) * w[:, None]  # (m, k)
@@ -550,11 +548,6 @@ def EntropyGatedRegion(
         flat_c, _ = ravel_pytree(candidate)
         step = flat_c - flat_p
 
-
-
-
-
-
         dtype = step.dtype
 
         def constrained(step):
@@ -563,9 +556,7 @@ def EntropyGatedRegion(
 
             logits = logits_fn(params, X)
             K = logits.shape[-1]
-            stats = gate_statistics(
-                logits, y, h_mem=h_mem, beta=beta, hard=hard_gate
-            )
+            stats = gate_statistics(logits, y, h_mem=h_mem, beta=beta, hard=hard_gate)
             idx, w = select(stats)
 
             V = margin_grads(flat_p, unravel, X[idx], y[idx])
@@ -582,8 +573,7 @@ def EntropyGatedRegion(
                 ratio = jnp.linalg.norm(s_proj) / (step_norm + _TINY)
                 dead = ratio < dead_zone_ratio
                 relaxed = (
-                    eps_c
-                    + dead_zone_relax * jnp.linalg.norm(Vbar, axis=1) * step_norm
+                    eps_c + dead_zone_relax * jnp.linalg.norm(Vbar, axis=1) * step_norm
                 )
                 s_relax, lam_relax = _project_cone(
                     step, Vbar, relaxed, valid, dual_sweeps

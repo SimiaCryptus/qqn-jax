@@ -31,8 +31,12 @@ def test_bounds_bracket_and_round_with_zero_error(qtype):
     assert jnp.any(q_lo < q_hi)
 
     # Every boundary point MUST round with exact zero error to target 16-bit grid!
-    assert jnp.all(is_on_half_quant_boundary(q_lo, qtype=qtype, bits=16, lo=-1.0, hi=1.0))
-    assert jnp.all(is_on_half_quant_boundary(q_hi, qtype=qtype, bits=16, lo=-1.0, hi=1.0))
+    assert jnp.all(
+        is_on_half_quant_boundary(q_lo, qtype=qtype, bits=16, lo=-1.0, hi=1.0)
+    )
+    assert jnp.all(
+        is_on_half_quant_boundary(q_hi, qtype=qtype, bits=16, lo=-1.0, hi=1.0)
+    )
 
     lo_round = round_to_half_quant(q_lo, qtype=qtype, bits=16, lo=-1.0, hi=1.0)
     hi_round = round_to_half_quant(q_hi, qtype=qtype, bits=16, lo=-1.0, hi=1.0)
@@ -43,16 +47,24 @@ def test_bounds_bracket_and_round_with_zero_error(qtype):
 @pytest.mark.parametrize("qtype", ["bfloat16", "float16", "uniform"])
 def test_clamping_lands_on_exact_16bit_boundary_and_preserves_sign(qtype):
     """Large steps in either direction clamp onto exact 16-bit boundaries without sign flip."""
-    x = jnp.array([0.1234567, -0.3456789, 1.2345e-4, -9.8765e-4, 0.0], dtype=jnp.float32)
-    region = HalfQuantizationRegion(qtype=qtype, bits=16, lo=-1.0, hi=1.0, boundary_mode="sticky")
+    x = jnp.array(
+        [0.1234567, -0.3456789, 1.2345e-4, -9.8765e-4, 0.0], dtype=jnp.float32
+    )
+    region = HalfQuantizationRegion(
+        qtype=qtype, bits=16, lo=-1.0, hi=1.0, boundary_mode="sticky"
+    )
     st = region.init(x)
 
     # Push strongly toward -1 and +1
     out_down = region.project(x, x - 1.0, st)
     out_up = region.project(x, x + 1.0, st)
 
-    assert jnp.all(is_on_half_quant_boundary(out_down, qtype=qtype, bits=16, lo=-1.0, hi=1.0))
-    assert jnp.all(is_on_half_quant_boundary(out_up, qtype=qtype, bits=16, lo=-1.0, hi=1.0))
+    assert jnp.all(
+        is_on_half_quant_boundary(out_down, qtype=qtype, bits=16, lo=-1.0, hi=1.0)
+    )
+    assert jnp.all(
+        is_on_half_quant_boundary(out_up, qtype=qtype, bits=16, lo=-1.0, hi=1.0)
+    )
 
     # Sign orthant refinement: positive stays >= 0, negative stays <= 0, zero stays == 0
     assert float(out_down[0]) > 0.0 and float(out_up[0]) > 0.0
@@ -65,7 +77,9 @@ def test_sticky_vs_owl_vs_owl_snap_boundary_modes():
     # Uniform grid with step=0.25 -> grid points {..., -0.5, -0.25, 0.0, 0.25, 0.5, ...}
     p_on_grid = jnp.array([0.5, -0.5, 0.0], dtype=jnp.float32)
     cand_small = jnp.array([0.40, -0.40, 0.20], dtype=jnp.float32)  # inside next cell
-    cand_large = jnp.array([0.10, -0.10, -0.20], dtype=jnp.float32)  # past next boundary
+    cand_large = jnp.array(
+        [0.10, -0.10, -0.20], dtype=jnp.float32
+    )  # past next boundary
 
     r_sticky = HalfQuantizationRegion(
         qtype="uniform", step=0.25, lo=-1.0, hi=1.0, boundary_mode="sticky"

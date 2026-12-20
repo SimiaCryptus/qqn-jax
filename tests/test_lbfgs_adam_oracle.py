@@ -1,6 +1,7 @@
 """Tests for the AdamPreconditionedLBFGSOracle hybrid strategy."""
 
 import jax.numpy as jnp
+
 from qqn_jax import QQN, AdamPreconditionedLBFGSOracle
 
 
